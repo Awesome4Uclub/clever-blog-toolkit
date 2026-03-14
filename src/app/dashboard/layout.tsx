@@ -15,7 +15,8 @@ import {
   Loader2,
   ChevronRight,
   Type,
-  TrendingUp
+  TrendingUp,
+  Crown
 } from "lucide-react";
 import Link from "next/link";
 
@@ -79,6 +80,7 @@ export default function DashboardLayout({
     { name: "Anti-AI Writer", href: "/dashboard/anti-ai", icon: <Edit3 className="w-5 h-5" /> },
     { name: "글자수 체크", href: "/dashboard/word-counter", icon: <Type className="w-5 h-5" /> },
     { name: "트렌드 키워드", href: "/dashboard/trending-keywords", icon: <TrendingUp className="w-5 h-5" /> },
+    { name: "황금키워드", href: "/dashboard/golden-keywords", icon: <Crown className="w-5 h-5 text-amber-500" /> },
   ];
 
   return (

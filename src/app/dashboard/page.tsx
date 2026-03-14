@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sparkles, BarChart3, Edit3, ChevronRight, Type, TrendingUp } from "lucide-react";
+import { Sparkles, BarChart3, Edit3, ChevronRight, Type, TrendingUp, Crown } from "lucide-react";
 
 export default function Dashboard() {
   return (
@@ -39,11 +39,11 @@ export default function Dashboard() {
           stats="Real-time analysis"
         />
         <ToolCard 
-          href="/dashboard/trending-keywords"
-          icon={<TrendingUp className="w-8 h-8 text-amber-400" />}
-          title="트렌드 키워드"
-          description="오늘 가장 많이 검색된 인기 키워드 TOP 20을 확인하세요."
-          stats="Daily TOP 20"
+          href="/dashboard/golden-keywords"
+          icon={<Crown className="w-8 h-8 text-amber-500" />}
+          title="황금키워드 발굴기"
+          description="수익성 높은 블루오션 틈새 키워드와 월별 트렌드를 발굴하세요."
+          stats="AI Niche Discovery"
         />
       </div>
     </div>
