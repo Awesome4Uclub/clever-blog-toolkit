@@ -11,7 +11,7 @@ export default function Home() {
             <div className="w-8 h-8 rounded-lg bg-linear-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
               <Zap className="w-5 h-5 text-white" />
             </div>
-            <span className="text-xl font-bold tracking-tight">SEO Toolkit</span>
+            <span className="text-xl font-bold tracking-tight">A4uBiz SEO Toolkit</span>
           </div>
           <div className="flex gap-4">
             <Link href="/login" className="px-4 py-2 text-sm font-medium hover:text-cyan-400 transition-colors">
@@ -86,9 +86,9 @@ export default function Home() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-2 opacity-50">
             <Zap className="w-4 h-4" />
-            <span className="text-sm font-semibold">SEO Toolkit</span>
+            <span className="text-sm font-semibold">A4uBiz SEO Toolkit</span>
           </div>
-          <p className="text-sm text-slate-500">© 2026 SEO Writing Toolkit. All rights reserved.</p>
+          <p className="text-sm text-slate-500">© 2026 A4uBiz SEO Toolkit. All rights reserved.</p>
         </div>
       </footer>
     </main>
