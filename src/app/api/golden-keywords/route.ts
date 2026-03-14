@@ -9,77 +9,50 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const mode = searchParams.get("mode") || "monthly";
-    const category = searchParams.get("category") || "all";
     
     const now = new Date();
     const month = now.getMonth() + 1;
     const year = now.getFullYear();
 
-    // Fetch real-time headlines to ground the AI's discovery in reality
-    const categoryFeeds: Record<string, string[]> = {
-      all: ["https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko"],
-      business: ["https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ko&gl=KR&ceid=KR:ko"],
-    };
-    const rssUrls = categoryFeeds[category] || categoryFeeds.all;
-    let allHeadlines: string[] = [];
-
-    for (const url of rssUrls) {
-      try {
-        const res = await fetch(url, { next: { revalidate: 3600 } });
-        if (res.ok) {
-          const xml = await res.text();
-          const items = xml.split("<item>").slice(1, 20);
-          const headlines = items.map(item => {
-            const titleMatch = item.match(/<title>(.*?)<\/title>/);
-            return titleMatch ? titleMatch[1].split(" - ")[0].trim() : "";
-          }).filter(t => t.length > 0);
-          allHeadlines = [...allHeadlines, ...headlines];
-        }
-      } catch (e) {
-        console.error("RSS fetch error:", e);
-      }
-    }
-
     let systemPrompt = "";
     if (mode === "golden") {
-      systemPrompt = `You are a Naver SEO Expert specialized in "Golden Keywords" for Naver Blog.
-      Analyze the provided real-time headlines and discover 5 "Golden Keywords" that are perfect for Naver bloggers.
+      systemPrompt = `You are a Naver SEO Expert. Your task is to provide 3 "Golden Keywords" for Naver Blog in ${month}월.
       
-      Golden Keywords (황금키워드) Selection Criteria:
-      1. High Search Volume: High monthly search volume on Naver.
-      2. Low Document Saturation: Very few quality blog posts in the Naver "View" or "Blog" section.
-      3. Focus on "Naver Power Blog" potential: Topics that attract Naver users (info-rich, reviews, life-hacks).
+      Golden Keywords (황금키워드) Logic:
+      - Search Volume (검색량): High (People are looking for it).
+      - Document Count (문서수): Low (Few blog posts in Naver View/Blog section).
+      - Golden Score (황금지수): High Search Volume / Low Document Count.
       
       Instructions:
-      - Return exactly 5 keywords.
-      - score: Golden Score (70-100) representing Naver ranking ease.
-      - volume: Naver Monthly Search Volume estimate (e.g., '12K+').
-      - competition: Naver Blog competition level (e.g., '매우 낮음', '낮음').
-      - reason: Why this is a "Golden" opportunity on Naver (e.g., '최신 트렌드 대비 문서수가 현저히 적음').
-      - contentTip: Concrete strategy to rank in Naver's main search result (e.g., '이미지 15장 이상 및 정보성 위주의 고퀄리티 포스팅 권장').
+      - Return exactly 3 random Golden Keywords suitable for Naver Blog.
+      - These should be independent of current news (focus on steady niches or latent interests).
+      - For each, provide: score (high), volume (Naver monthly estimate), competition ('매우 낮음' or '낮음'), reason (Why it's golden), and contentTip (SEO strategy).
       
       CRITICAL: Output MUST be in Korean.
-      Return JSON: { "data": [ { "keyword": "...", "score": 92, "volume": "5K", "competition": "낮음", "reason": "...", "contentTip": "..." } ] }`;
+      Return JSON: { "data": [ { "keyword": "...", "score": 95, "volume": "8K", "competition": "매우 낮음", "reason": "...", "contentTip": "..." } ] }`;
     } else {
-      systemPrompt = `You are a Naver Search Trend Analyst. Based on the provided headlines and the current month (${month}월), identify 10 trending themes specifically for the Naver search ecosystem.
+      systemPrompt = `You are a Seasonal Trend Analyst. Identify 10 keywords that are historically popular in Korea during ${month}월.
+      
+      Focus on:
+      - Recurring seasonal interests (Spring, White Day, Graduation, Spring Fashion, Health, etc.).
+      - NOT news-based. Focus on what people search for every ${month}월.
       
       Instructions:
-      - Return 10 monthly trend keywords popular among Naver users.
-      - volume: Naver Daily Search estimate.
-      - reason: Why this theme is gaining traction on Naver (Events, Viral topics, Seasonal needs).
+      - Return 10 seasonal trend keywords.
+      - Each must have: volume (Naver monthly estimate), reason (The seasonal trigger).
       
       CRITICAL: Output MUST be in Korean.
-      Return JSON: { "data": [ { "keyword": "...", "volume": "50K", "reason": "..." } ] }`;
+      Return JSON: { "data": [ { "keyword": "...", "volume": "30K+", "reason": "..." } ] }`;
     }
 
     const aiResponse = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
         { role: "system", content: systemPrompt },
-        { role: "user", content: `Naver SEO Target Context: ${allHeadlines.slice(0, 40).join("\n")}\n\nTask: Generate ${mode} keywords for Naver Search ${year}.${month}` }
+        { role: "user", content: `Generate ${mode} keywords for Naver ${year}.${month}` }
       ],
       response_format: { type: "json_object" },
-      temperature: 0.6,
+      temperature: 0.8, // More variety for random discovery
     });
 
     const aiData = JSON.parse(aiResponse.choices[0].message.content || '{"data":[]}');

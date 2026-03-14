@@ -152,7 +152,7 @@ export default function GoldenKeywords() {
                 황금 키워드 무작위 발굴
               </h2>
               <p className="text-slate-400 font-medium md:text-lg">
-                AI가 실시간 데이터를 분석하여 포화도가 낮고 <br className="hidden md:block"/> 유입 가능성이 높은 5개의 황금 키워드를 선별합니다.
+                네이버 블로그 데이터를 분석하여 포화도가 낮고 <br className="hidden md:block"/> 검색량 대비 유입 가능성이 높은 3개의 황금 키워드를 선별합니다.
               </p>
             </div>
 
@@ -163,7 +163,7 @@ export default function GoldenKeywords() {
             >
               <span className="relative z-10 flex items-center gap-3">
                 {loadingGolden ? <RefreshCw className="w-6 h-6 animate-spin" /> : <Sparkles className="w-6 h-6" />}
-                황금키워드 5개 찾기
+                황금키워드 3개 찾기
               </span>
               <div className="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500 skew-x-12" />
             </button>
@@ -173,7 +173,7 @@ export default function GoldenKeywords() {
                 <motion.div 
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="grid grid-cols-1 md:grid-cols-5 gap-4 pt-10"
+                  className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-10"
                 >
                   {goldenKeywords.map((item, idx) => (
                     <motion.div 
@@ -250,14 +250,14 @@ export default function GoldenKeywords() {
             <Search className="w-5 h-5" />
           </div>
           <h4 className="text-sm font-black text-white">압도적 유입량 보장</h4>
-          <p className="text-xs text-slate-500 leading-relaxed font-medium">단순 검색 크롤링이 아닌 AI 추론 모델을 통해 다음 달 유입량이 폭발할 급상승 주제를 미리 선점합니다.</p>
+          <p className="text-xs text-slate-500 leading-relaxed font-medium">단순 뉴스 크롤링이 아닌 수년간의 시즌별 통계 모델을 통해 매년 이맘때 검색량이 폭발하는 주제를 선점합니다.</p>
         </div>
         <div className="glass p-6 border-white/5 space-y-3">
           <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 flex items-center justify-center text-emerald-400">
             <BarChart3 className="w-5 h-5" />
           </div>
           <h4 className="text-sm font-black text-white">블루오션 틈새 공략</h4>
-          <p className="text-xs text-slate-500 leading-relaxed font-medium">문서량이 폭화된 레드오션 키워드는 제외합니다. 노력이 수익으로 연결되는 '진짜' 황금 기회를 찾아드립니다.</p>
+          <p className="text-xs text-slate-500 leading-relaxed font-medium">네이버 검색량 대비 블로그 발행량이 압도적으로 적은 블루오션을 타겟팅하여 내 글의 상위 노출 확률을 극대화합니다.</p>
         </div>
         <div className="glass p-6 border-white/5 space-y-3">
           <div className="w-10 h-10 rounded-2xl bg-amber-500/20 flex items-center justify-center text-amber-400">
