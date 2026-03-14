@@ -134,14 +134,14 @@ export default function TrendingKeywords() {
                 {/* Background Glow */}
                 <div className={`absolute -right-20 -top-20 w-40 h-40 blur-[80px] opacity-0 group-hover:opacity-20 transition-opacity bg-linear-to-br ${getRankColor(item.rank)}`} />
 
-                {/* Hover Tooltip - Positioned relative to the row block */}
+                {/* Hover Tooltip - Positioned to the left to avoid covering Trend Detail */}
                 <AnimatePresence>
                   {hoveredKeyword === item.rank && (
                     <motion.div 
-                      initial={{ opacity: 0, x: 20, scale: 0.95 }}
+                      initial={{ opacity: 0, x: -20, scale: 0.95 }}
                       animate={{ opacity: 1, x: 0, scale: 1 }}
-                      exit={{ opacity: 0, x: 20, scale: 0.95 }}
-                      className="absolute left-[40%] top-0 -translate-y-1/2 w-80 z-[100] pointer-events-none"
+                      exit={{ opacity: 0, x: -20, scale: 0.95 }}
+                      className="absolute left-10 top-0 -translate-y-1/2 w-80 z-[100] pointer-events-none"
                     >
                       <div className="glass-morphism p-6 rounded-3xl border border-white/20 shadow-[0_30px_60px_rgba(0,0,0,0.6)] space-y-5 backdrop-blur-2xl bg-black/90">
                         <div className="space-y-2">
@@ -207,7 +207,7 @@ export default function TrendingKeywords() {
 
                 {/* Trend Info */}
                 <div className="col-span-3 flex justify-center items-center">
-                   <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/5">
+                   <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/5 whitespace-nowrap overflow-hidden">
                       <TrendIcon change={item.change} />
                       <span className="text-xs font-bold text-slate-400 capitalize">{item.change}</span>
                       <div className="w-px h-3 bg-white/10 mx-1" />
@@ -249,16 +249,16 @@ export default function TrendingKeywords() {
                     <BarChart3 className="w-4 h-4" />
                     <span className="md:hidden lg:inline">글쓰기 시작</span>
                   </button>
-                  <button 
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      window.open(`https://search.naver.com/search.naver?query=${encodeURIComponent(item.keyword)}`, '_blank');
-                    }}
-                    className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-colors group/search-btn pointer-events-auto"
+                  <a 
+                    href={`https://search.naver.com/search.naver?query=${encodeURIComponent(item.keyword)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-colors group/search-btn flex items-center justify-center cursor-pointer"
                     title="Naver에서 검색"
                   >
                     <Search className="w-4 h-4 text-slate-500 group-hover/search-btn:text-emerald-400 transition-colors" />
-                  </button>
+                  </a>
                 </div>
               </div>
             ))}
