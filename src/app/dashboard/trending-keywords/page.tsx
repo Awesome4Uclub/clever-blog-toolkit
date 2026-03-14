@@ -252,6 +252,13 @@ export default function TrendingKeywords() {
                     <BarChart3 className="w-4 h-4" />
                     <span className="md:hidden lg:inline">글쓰기 시작</span>
                   </button>
+                  <button 
+                    onClick={() => window.open(`https://search.naver.com/search.naver?query=${encodeURIComponent(item.keyword)}`, '_blank')}
+                    className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-colors group/search-btn"
+                    title="Naver에서 검색"
+                  >
+                    <Search className="w-4 h-4 text-slate-500 group-hover/search-btn:text-emerald-400 transition-colors" />
+                  </button>
                 </div>
               </div>
             ))}
