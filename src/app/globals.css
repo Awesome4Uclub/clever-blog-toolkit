@@ -54,3 +54,9 @@ body {
 .card-hover {
   @apply transition-all duration-300 hover:translate-y-[-4px] hover:shadow-2xl hover:shadow-cyan-500/10;
 }
+
+/* Hide placeholder on focus */
+input:focus::placeholder,
+textarea:focus::placeholder {
+  color: transparent;
+}
