@@ -247,17 +247,10 @@ export default function TrendingKeywords() {
                 <div className="col-span-2 flex justify-end gap-2">
                   <button 
                     onClick={() => handleUseKeyword(item.keyword)}
-                    className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-linear-to-r from-cyan-500/20 to-indigo-600/20 hover:from-cyan-500 hover:to-indigo-600 border border-white/10 hover:border-transparent rounded-xl text-xs font-bold transition-all group/btn"
+                    className="flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-2 bg-linear-to-r from-cyan-500/20 to-indigo-600/20 hover:from-cyan-500 hover:to-indigo-600 border border-white/10 hover:border-transparent rounded-xl text-xs font-bold transition-all group/btn"
                   >
                     <BarChart3 className="w-4 h-4" />
                     <span className="md:hidden lg:inline">글쓰기 시작</span>
-                  </button>
-                  <button 
-                    onClick={() => window.open(`https://www.google.com/search?q=${encodeURIComponent(item.keyword)}`, '_blank')}
-                    className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-colors"
-                    title="Search on Google"
-                  >
-                    <Search className="w-4 h-4 text-slate-500 group-hover/btn:text-white" />
                   </button>
                 </div>
               </div>
