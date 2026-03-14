@@ -5,6 +5,9 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
+// In-memory cache: keyed by "YYYY-M" so it auto-expires each month
+const monthlyCache: Map<string, { keywords: any[] }> = new Map();
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -13,6 +16,13 @@ export async function GET(request: Request) {
     const now = new Date();
     const month = now.getMonth() + 1;
     const year = now.getFullYear();
+    const cacheKey = `${year}-${month}`;
+
+    // For 'monthly' mode, serve from cache if same month
+    if (mode === "monthly" && monthlyCache.has(cacheKey)) {
+      const cached = monthlyCache.get(cacheKey)!;
+      return NextResponse.json({ date: `${year}.${month}`, mode, keywords: cached.keywords });
+    }
 
     let systemPrompt = "";
     if (mode === "golden") {
@@ -56,11 +66,18 @@ export async function GET(request: Request) {
     });
 
     const aiData = JSON.parse(aiResponse.choices[0].message.content || '{"data":[]}');
+    const keywords = aiData.data || [];
+
+    // Store in cache for 'monthly' mode; clear stale month keys first
+    if (mode === "monthly") {
+      monthlyCache.clear(); // Remove previous months (memory-safe)
+      monthlyCache.set(cacheKey, { keywords });
+    }
     
     return NextResponse.json({
       date: `${year}.${month}`,
       mode,
-      keywords: aiData.data || []
+      keywords
     });
 
   } catch (error: any) {
