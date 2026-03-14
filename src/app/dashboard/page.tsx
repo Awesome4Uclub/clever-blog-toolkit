@@ -20,35 +20,35 @@ export default function Dashboard() {
         <ToolCard 
           href="/dashboard/golden-keywords"
           icon={<Crown className="w-8 h-8 text-amber-500" />}
-          title="황금키워드 발굴기"
+          title="영악한 키워드 발굴기"
           description="수익성 높은 블루오션 틈새 키워드와 월별 트렌드를 발굴하세요."
           stats="AI Niche Discovery"
         />
         <ToolCard 
           href="/dashboard/title-generator"
           icon={<Sparkles className="w-8 h-8 text-cyan-400" />}
-          title="SEO 제목 생성기"
+          title="영악한 제목 생성기"
           description="키워드를 기반으로 클릭하고 싶은 매력적인 제목을 생성합니다."
           stats="100+ patterns available"
         />
         <ToolCard 
           href="/dashboard/seo-analyzer"
           icon={<BarChart3 className="w-8 h-8 text-indigo-400" />}
-          title="블로그 SEO 분석기"
+          title="영악한 블로그 분석기"
           description="작성 중인 글의 실시간 SEO 점수를 확인하고 개선하세요."
           stats="8 key metrics checked"
         />
         <ToolCard 
           href="/dashboard/anti-ai"
           icon={<Edit3 className="w-8 h-8 text-rose-400" />}
-          title="Anti-AI Writer"
+          title="영악한 AI 글쓰기"
           description="AI 도구의 흔적을 지우고 더 인간적인 문체로 다듬어줍니다."
           stats="Natural humanization"
         />
         <ToolCard 
           href="/dashboard/word-counter"
           icon={<Type className="w-8 h-8 text-emerald-400" />}
-          title="글자수 체크"
+          title="영악한 글자수 체크기"
           description="입력한 글의 글자수와 단어수를 실시간으로 확인하세요."
           stats="Real-time analysis"
         />
