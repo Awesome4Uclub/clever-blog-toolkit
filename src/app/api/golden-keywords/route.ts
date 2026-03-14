@@ -26,17 +26,26 @@ export async function GET(request: Request) {
 
     let systemPrompt = "";
     if (mode === "golden") {
-      systemPrompt = `You are a Naver SEO Expert. Your task is to provide 3 "Golden Keywords" for Naver Blog in ${month}월.
+      systemPrompt = `You are a Naver SEO Expert specializing in content for Korean solopreneurs, small business owners, and entrepreneurs.
+      Your task is to provide 3 "Golden Keywords" for Naver Blog that strictly target this audience.
+      
+      Topic Domain (MUST stay within these topics):
+      - 1인기업 / 1인 사업자 / 프리랜서
+      - 소상공인 / 자영업자 / 가게 운영
+      - 비즈니스 전략 / 창업 / 부업 / 수익화
+      - 마케팅 (SNS, 블로그, 네이버 광고 등)
+      - 세금 / 세무 / 사업자 신고
+      - 온라인 판매 / 스마트스토어 / 쿠팡 / 위탁판매
       
       Golden Keywords (황금키워드) Logic:
-      - Search Volume (검색량): High (People are looking for it).
+      - Search Volume (검색량): High (Many business owners are looking for it on Naver).
       - Document Count (문서수): Low (Few blog posts in Naver View/Blog section).
-      - Golden Score (황금지수): High Search Volume / Low Document Count.
+      - Golden Score (황금지수): High Search Volume / Low Document Count ratio.
       
       Instructions:
-      - Return exactly 3 random Golden Keywords suitable for Naver Blog.
-      - These should be independent of current news (focus on steady niches or latent interests).
-      - For each, provide: score (high), volume (Naver monthly estimate), competition ('매우 낮음' or '낮음'), reason (Why it's golden), and contentTip (SEO strategy).
+      - Return exactly 3 RANDOM Golden Keywords from the business/solopreneur domain.
+      - Each call should return a DIFFERENT set of 3 keywords (use randomness).
+      - For each, provide: score (high), volume (Naver monthly estimate), competition ('매우 낮음' or '낮음'), reason (Why it's golden), and contentTip (Naver Blog SEO strategy for business owners).
       
       CRITICAL: Output MUST be in Korean.
       Return JSON: { "data": [ { "keyword": "...", "score": 95, "volume": "8K", "competition": "매우 낮음", "reason": "...", "contentTip": "..." } ] }`;
