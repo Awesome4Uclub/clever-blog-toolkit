@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkles, Copy, Check, ArrowLeft, RefreshCw, Wand2, Type } from "lucide-react";
-import Link from "next/link";
+import { Sparkles, Copy, Check, RefreshCw, Wand2, Type } from "lucide-react";
 
 export default function TitleGenerator() {
   const [primaryKeyword, setPrimaryKeyword] = useState("");
@@ -47,20 +46,16 @@ export default function TitleGenerator() {
   };
 
   return (
-    <div className="min-h-screen bg-dark-bg flex flex-col">
-      <nav className="p-6 border-b border-white/5 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Link href="/dashboard" className="p-2 hover:bg-white/5 rounded-lg transition-colors">
-            <ArrowLeft className="w-5 h-5 text-slate-400" />
-          </Link>
-          <h1 className="text-xl font-bold flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-cyan-400" />
-            SEO 제목 생성기
-          </h1>
-        </div>
-      </nav>
+    <div className="p-8 max-w-5xl mx-auto">
+      <header className="mb-10">
+        <h1 className="text-3xl font-bold flex items-center gap-3">
+          <Sparkles className="w-8 h-8 text-cyan-400" />
+          SEO 제목 생성기
+        </h1>
+        <p className="text-slate-400 mt-2">키워드만 입력하면 인공지능이 클릭률 높은 제목을 추천해 드립니다.</p>
+      </header>
 
-      <main className="flex-1 max-w-4xl mx-auto w-full p-6 md:p-10 grid md:grid-cols-[1fr_1.5fr] gap-10">
+      <div className="grid md:grid-cols-[1fr_1.5fr] gap-10">
         {/* Inputs */}
         <section className="space-y-6">
           <div className="space-y-2">
@@ -148,12 +143,12 @@ export default function TitleGenerator() {
               </div>
               <h3 className="text-xl font-bold mb-2">결과가 여기에 표시됩니다</h3>
               <p className="text-slate-500 text-sm max-w-[240px]">
-                키워드를 입력하고 생성 버튼을 누르면 인공지능이 클릭률 높은 제목을 추천해 드립니다.
+                키워드를 입력하고 생성 버튼을 누르면 인공지능이 최적의 제목을 추천해 드립니다.
               </p>
             </div>
           )}
         </section>
-      </main>
+      </div>
     </div>
   );
 }

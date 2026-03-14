@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { BarChart3, ArrowLeft, CheckCircle2, AlertCircle, Info, FileText, Search } from "lucide-react";
-import Link from "next/link";
+import { BarChart3, CheckCircle2, AlertCircle, Search } from "lucide-react";
 
 interface Metric {
   name: string;
@@ -90,20 +89,16 @@ export default function SEOAnalyzer() {
   };
 
   return (
-    <div className="min-h-screen bg-dark-bg flex flex-col">
-      <nav className="p-6 border-b border-white/5 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Link href="/dashboard" className="p-2 hover:bg-white/5 rounded-lg transition-colors">
-            <ArrowLeft className="w-5 h-5 text-slate-400" />
-          </Link>
-          <h1 className="text-xl font-bold flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-indigo-400" />
-            블로그 SEO 분석기
-          </h1>
-        </div>
-      </nav>
+    <div className="p-8 max-w-7xl mx-auto">
+      <header className="mb-10">
+        <h1 className="text-3xl font-bold flex items-center gap-3">
+          <BarChart3 className="w-8 h-8 text-indigo-400" />
+          블로그 SEO 분석기
+        </h1>
+        <p className="text-slate-400 mt-2">작성 중인 글의 SEO 상태를 실시간으로 분석하여 고득점을 노려보세요.</p>
+      </header>
 
-      <main className="flex-1 max-w-7xl mx-auto w-full p-6 md:p-10 grid lg:grid-cols-[1.5fr_1fr] gap-10">
+      <div className="grid lg:grid-cols-[1.5fr_1fr] gap-10">
         {/* Editor */}
         <section className="space-y-6">
           <div className="space-y-2">
@@ -205,7 +200,7 @@ export default function SEOAnalyzer() {
             </div>
           </div>
         </aside>
-      </main>
+      </div>
     </div>
   );
 }

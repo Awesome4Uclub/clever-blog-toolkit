@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Edit3, ArrowLeft, Copy, Check, RefreshCw, Wand2, UserCheck, AlertCircle } from "lucide-react";
-import Link from "next/link";
+import { Edit3, Copy, Check, RefreshCw, Wand2, UserCheck, AlertCircle } from "lucide-react";
 
 export default function AntiAIWriter() {
   const [content, setContent] = useState("");
@@ -44,20 +43,16 @@ export default function AntiAIWriter() {
   };
 
   return (
-    <div className="min-h-screen bg-dark-bg flex flex-col">
-      <nav className="p-6 border-b border-white/5 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Link href="/dashboard" className="p-2 hover:bg-white/5 rounded-lg transition-colors">
-            <ArrowLeft className="w-5 h-5 text-slate-400" />
-          </Link>
-          <h1 className="text-xl font-bold flex items-center gap-2">
-            <Edit3 className="w-5 h-5 text-rose-400" />
-            Anti-AI Writer
-          </h1>
-        </div>
-      </nav>
+    <div className="p-8 max-w-7xl mx-auto">
+      <header className="mb-10">
+        <h1 className="text-3xl font-bold flex items-center gap-3">
+          <Edit3 className="w-8 h-8 text-rose-400" />
+          Anti-AI Writer
+        </h1>
+        <p className="text-slate-400 mt-2">AI가 작성한 글을 분석하여 기계적인 패턴을 제거하고 더 자연스러운 문체로 변환합니다.</p>
+      </header>
 
-      <main className="flex-1 max-w-7xl mx-auto w-full p-6 md:p-10 grid lg:grid-cols-2 gap-8">
+      <div className="grid lg:grid-cols-2 gap-8">
         {/* Source Text */}
         <section className="flex flex-col space-y-4">
           <div className="flex items-center justify-between px-2">
@@ -123,7 +118,7 @@ export default function AntiAIWriter() {
             )}
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }
