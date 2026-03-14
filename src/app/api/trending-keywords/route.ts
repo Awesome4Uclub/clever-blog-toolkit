@@ -8,6 +8,7 @@ const openai = new OpenAI({
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
+    const source = searchParams.get("source") || "naver";
     const category = searchParams.get("category") || "all";
 
     // Map categories to Google News topic IDs
@@ -62,6 +63,11 @@ export async function GET(request: Request) {
 
     const currentCategoryName = categoryNames[category] || categoryNames.all;
 
+    // Source-specific persona to skew the results
+    const sourceDescription = source === "naver" 
+      ? "persona: Naver Trend Expert. Focus on domestic Korean interest: entertainment, lifestyle, small business, and daily social issues. Keywords should feel like 'Naver Real-time Search Terms' (Domestic/Soft)."
+      : "persona: Google SEO Expert. Focus on tech, economy, international incidents, and analytical search trends. Keywords should feel like 'Google Trends' (Analytical/Global/Informative).";
+
     const aiResponse = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
@@ -72,6 +78,7 @@ export async function GET(request: Request) {
           - CRITICAL: Each keyword MUST be extremely concise (1-2 words maximum). 
           - NEVER use sentences or long phrases.
           - Prioritize keywords that are SEO-friendly and useful for blog writing.
+          - ${sourceDescription}
           
           Additionally, for each keyword, provide an ESTIMATED monthly search volume and 3-5 highly relevant 'related keywords'.
           CRITICAL: Every single word in the output, including 'keyword' and all 'related keywords', MUST be in Korean. 
