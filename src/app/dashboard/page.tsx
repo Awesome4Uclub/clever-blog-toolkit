@@ -39,6 +39,13 @@ export default function Dashboard() {
           stats="Real-time analysis"
         />
         <ToolCard 
+          href="/dashboard/trending-keywords"
+          icon={<TrendingUp className="w-8 h-8 text-amber-400" />}
+          title="트렌드 키워드"
+          description="오늘 가장 많이 검색된 인기 키워드 10을 확인하세요."
+          stats="Daily TOP 10"
+        />
+        <ToolCard 
           href="/dashboard/golden-keywords"
           icon={<Crown className="w-8 h-8 text-amber-500" />}
           title="황금키워드 발굴기"
