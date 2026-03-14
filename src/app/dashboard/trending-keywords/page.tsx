@@ -20,13 +20,23 @@ export default function TrendingKeywords() {
   const [keywords, setKeywords] = useState<Keyword[]>([]);
   const [loading, setLoading] = useState(true);
   const [hoveredKeyword, setHoveredKeyword] = useState<number | null>(null);
-  const [source, setSource] = useState<"naver" | "google">("naver");
+  const [category, setCategory] = useState("all");
   const router = useRouter();
 
-  const fetchTrendingKeywords = async (targetSource: "naver" | "google" = source) => {
+  const categories = [
+    { id: "all", label: "종합" },
+    { id: "business", label: "경제" },
+    { id: "technology", label: "기술" },
+    { id: "entertainment", label: "연예" },
+    { id: "sports", label: "스포츠" },
+    { id: "science", label: "과학" },
+    { id: "health", label: "건강" },
+  ];
+
+  const fetchTrendingKeywords = async (targetCategory: string = category) => {
     setLoading(true);
     try {
-      const response = await fetch(`/api/trending-keywords?source=${targetSource}`);
+      const response = await fetch(`/api/trending-keywords?category=${targetCategory}`);
       const data = await response.json();
       setKeywords(data.keywords);
       setDate(data.date);
@@ -38,13 +48,13 @@ export default function TrendingKeywords() {
   };
 
   useEffect(() => {
-    fetchTrendingKeywords("naver"); // Default to naver on mount
+    fetchTrendingKeywords("all");
   }, []);
 
-  const handleSourceChange = (newSource: "naver" | "google") => {
-    if (newSource === source) return;
-    setSource(newSource);
-    fetchTrendingKeywords(newSource);
+  const handleCategoryChange = (newCategory: string) => {
+    if (newCategory === category) return;
+    setCategory(newCategory);
+    fetchTrendingKeywords(newCategory);
   };
 
   const handleUseKeyword = (keyword: string) => {
@@ -65,28 +75,21 @@ export default function TrendingKeywords() {
         </div>
         
         <div className="flex flex-wrap items-center gap-4">
-          {/* Source Switcher */}
-          <div className="flex p-1 bg-white/5 border border-white/10 rounded-xl overflow-hidden">
-            <button 
-              onClick={() => handleSourceChange("naver")}
-              className={`px-4 py-2 text-xs font-bold transition-all rounded-lg ${
-                source === "naver" 
-                ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" 
-                : "text-slate-500 hover:text-slate-300"
-              }`}
-            >
-              Naver
-            </button>
-            <button 
-              onClick={() => handleSourceChange("google")}
-              className={`px-4 py-2 text-xs font-bold transition-all rounded-lg ${
-                source === "google" 
-                ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/20" 
-                : "text-slate-500 hover:text-slate-300"
-              }`}
-            >
-              Google
-            </button>
+          {/* Category Tabs */}
+          <div className="flex p-1 bg-white/5 border border-white/10 rounded-xl overflow-x-auto max-w-[calc(100vw-400px)]">
+            {categories.map((cat) => (
+              <button 
+                key={cat.id}
+                onClick={() => handleCategoryChange(cat.id)}
+                className={`px-4 py-2 text-xs font-bold transition-all rounded-lg whitespace-nowrap ${
+                  category === cat.id 
+                  ? "bg-amber-500 text-black shadow-lg shadow-amber-500/20" 
+                  : "text-slate-500 hover:text-slate-300"
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
           </div>
 
           <div className="glass px-4 py-2 rounded-xl flex items-center gap-2 border-white/5">

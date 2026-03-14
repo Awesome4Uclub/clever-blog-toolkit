@@ -8,67 +8,89 @@ const openai = new OpenAI({
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const source = searchParams.get("source") || "naver";
+    const category = searchParams.get("category") || "all";
 
-    // For Naver style, we use a slightly different HL/GL or just different AI prompting
-    // Google News RSS is still the best free real-time engine, we'll skew the AI distillation
-    const rssUrl = "https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko";
+    // Map categories to Google News topic IDs
+    const categoryFeeds: Record<string, string[]> = {
+      all: ["https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko"],
+      business: ["https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ko&gl=KR&ceid=KR:ko"],
+      technology: ["https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ko&gl=KR&ceid=KR:ko"],
+      entertainment: ["https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=ko&gl=KR&ceid=KR:ko"],
+      sports: ["https://news.google.com/rss/headlines/section/topic/SPORTS?hl=ko&gl=KR&ceid=KR:ko"],
+      science: ["https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=ko&gl=KR&ceid=KR:ko"],
+      health: ["https://news.google.com/rss/headlines/section/topic/HEALTH?hl=ko&gl=KR&ceid=KR:ko"]
+    };
+
+    const rssUrls = categoryFeeds[category] || categoryFeeds.all;
     
-    const res = await fetch(rssUrl, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-      },
-      next: { revalidate: 3600 } 
-    });
+    let allHeadlines: string[] = [];
 
-    if (!res.ok) {
+    for (const url of rssUrls) {
+      const res = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        },
+        next: { revalidate: 3600 } 
+      });
+
+      if (res.ok) {
+        const xml = await res.text();
+        const items = xml.split("<item>").slice(1, 25); // Take enough from each
+        const headlines = items.map((item) => {
+          const titleMatch = item.match(/<title>(.*?)<\/title>/);
+          let title = titleMatch ? titleMatch[1] : "";
+          return title.split(" - ")[0].trim();
+        }).filter(t => t.length > 0);
+        allHeadlines = [...allHeadlines, ...headlines];
+      }
+    }
+
+    if (allHeadlines.length === 0) {
       return getFallbackKeywords();
     }
 
-    const xml = await res.text();
-    const items = xml.split("<item>").slice(1);
-    
-    // Extract titles
-    const rawHeadlines = items.slice(0, 15).map((item) => {
-      const titleMatch = item.match(/<title>(.*?)<\/title>/);
-      let title = titleMatch ? titleMatch[1] : "";
-      return title.split(" - ")[0].trim();
-    }).filter(t => t.length > 0);
-
     // Use AI to extract concise keywords and additional metadata
-    const sourceDescription = source === "naver" 
-      ? "persona: Naver Trend Expert. Focus on domestic Korean interest: entertainment, lifestyle, small business, shopping trends, and local social issues. Keywords should feel like 'Naver Real-time Search Terms' (Domestic/Daily/Soft)."
-      : "persona: Google SEO Expert. Focus on global/tech/economy news, international incidents, and analytical search trends. Keywords should feel like 'Google Trends' (Analytical/Global/Informative).";
+    const categoryNames: Record<string, string> = {
+      all: "종합 트렌드",
+      business: "경제/비즈니스",
+      technology: "IT/기술",
+      entertainment: "연예/스타",
+      sports: "스포츠",
+      science: "과학",
+      health: "건강/라이프"
+    };
+
+    const currentCategoryName = categoryNames[category] || categoryNames.all;
 
     const aiResponse = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
         {
           role: "system",
-          content: `You are a Korean SEO expert. From the given news headlines, extract the single most impactful 'keyword' (subject) for each. 
+          content: `You are a Korean SEO expert. From the given news headlines for the category '${currentCategoryName}', extract the single most impactful 'keyword' (subject) for each. 
 
           - CRITICAL: Each keyword MUST be extremely concise (1-2 words maximum). 
-          - NEVER use sentences or long phrases. (e.g., use '호르무즈 해협' instead of '호르무즈 해협 긴장 고조')
-          - ${sourceDescription}
+          - NEVER use sentences or long phrases.
+          - Prioritize keywords that are SEO-friendly and useful for blog writing.
           
           Additionally, for each keyword, provide an ESTIMATED monthly search volume and 3-5 highly relevant 'related keywords'.
           CRITICAL: Every single word in the output, including 'keyword' and all 'related keywords', MUST be in Korean. 
-          Do not use English under any circumstances for the data fields.
           Return the result as a raw JSON object: { "data": [ { "keyword": "단어", "volumeEstimate": "50K+", "related": ["연관어1", "연관어2", "연관어3"] }, ... ] }.`
         },
         {
           role: "user",
-          content: rawHeadlines.join("\n")
+          content: allHeadlines.join("\n")
         }
       ],
       response_format: { type: "json_object" },
-      temperature: 0, // Top-tier determinism for short keywords
+      temperature: 0, 
     });
 
     const aiData = JSON.parse(aiResponse.choices[0].message.content || '{"data":[]}');
     const extractedItems = aiData.data || [];
 
-    const trendingKeywords = extractedItems.slice(0, 20).map((item: any, index: number) => {
+    // Limit to Top 5 for better focus
+    const trendingKeywords = extractedItems.slice(0, 5).map((item: any, index: number) => {
       return {
         rank: index + 1,
         keyword: item.keyword.trim(),
@@ -83,7 +105,8 @@ export async function GET(request: Request) {
     return NextResponse.json({
       date: new Date().toLocaleDateString('ko-KR'),
       keywords: trendingKeywords,
-      source: source === "naver" ? "Naver Style (AI)" : "Google Style (AI)"
+      category: currentCategoryName,
+      source: `Google News (${currentCategoryName}) AI-Enriched`
     });
   } catch (error: any) {
     console.error("Trending API Error:", error);
