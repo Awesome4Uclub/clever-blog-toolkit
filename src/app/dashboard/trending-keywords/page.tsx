@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { TrendingUp, ArrowUpRight, ArrowDownRight, Minus, Search, Calendar, RefreshCw, BarChart3, Sparkles, Activity, Tag, HelpCircle } from "lucide-react";
+import { TrendingUp, ArrowUpRight, ArrowDownRight, Minus, Search, Calendar, RefreshCw, BarChart3, Sparkles, Activity, Tag, HelpCircle, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -161,9 +161,9 @@ export default function TrendingKeywords() {
                           </div>
                           <button 
                             onClick={() => setSelectedKeywordRank(null)}
-                            className="p-2 hover:bg-white/10 rounded-full transition-colors"
+                            className="p-2 hover:bg-white/10 rounded-full transition-colors group/close"
                           >
-                            <RefreshCw className="w-5 h-5 text-slate-500 rotate-45 transform" />
+                            <X className="w-5 h-5 text-slate-500 group-hover/close:text-white transition-colors" />
                           </button>
                         </div>
 
