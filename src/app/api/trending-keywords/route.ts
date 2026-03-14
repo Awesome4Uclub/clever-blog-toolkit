@@ -38,6 +38,7 @@ export async function GET() {
           role: "system",
           content: `You are an SEO expert. From the given news headlines, extract the single most impactful 'keyword' (subject) for each. 
           Additionally, for each keyword, provide an ESTIMATED monthly search volume (as a number or string like '50K+') and 3-5 highly relevant 'related keywords'.
+          IMPORTANT: All output including keywords and related keywords MUST be in Korean.
           Return the result as a raw JSON object with this structure: { "data": [ { "keyword": "...", "volumeEstimate": "...", "related": ["...", "...", "..."] }, ... ] }.
           No markdown formatting, just raw JSON.`
         },

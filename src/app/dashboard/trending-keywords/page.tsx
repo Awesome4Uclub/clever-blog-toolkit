@@ -113,57 +113,63 @@ export default function TrendingKeywords() {
 
                 {/* Keyword (Desktop) */}
                 <div className="hidden md:col-span-4 md:flex items-center gap-3 relative">
-                  <span className="text-lg font-bold text-slate-200 group-hover:text-white transition-colors cursor-help flex items-center gap-2">
-                    {item.keyword}
-                    <HelpCircle className="w-3.5 h-3.5 text-slate-600 group-hover:text-amber-500 transition-colors" />
-                  </span>
+                  <div 
+                    className="flex items-center gap-2 group cursor-pointer"
+                    onMouseEnter={() => setHoveredKeyword(item.rank)}
+                    onMouseLeave={() => setHoveredKeyword(null)}
+                  >
+                    <span className="text-lg font-bold text-slate-200 group-hover:text-amber-400 transition-colors">
+                      {item.keyword}
+                    </span>
+                    <HelpCircle className="w-4 h-4 text-slate-600 group-hover:text-amber-500 transition-colors" />
+                    
+                    {/* Hover Tooltip - Shifted to the right to avoid overlapping the line */}
+                    <AnimatePresence>
+                      {hoveredKeyword === item.rank && (
+                        <motion.div 
+                          initial={{ opacity: 0, x: 10, scale: 0.98 }}
+                          animate={{ opacity: 1, x: 0, scale: 1 }}
+                          exit={{ opacity: 0, x: 10, scale: 0.98 }}
+                          className="absolute left-full ml-4 top-1/2 -translate-y-1/2 w-64 z-[100] pointer-events-none"
+                        >
+                          <div className="glass-morphism p-5 rounded-2xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)] space-y-4 backdrop-blur-xl bg-black/80">
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-2 text-[10px] font-black text-cyan-400 uppercase tracking-widest">
+                                <Activity className="w-3 h-3" />
+                                MARKET INSIGHT
+                              </div>
+                              <div className="text-xs text-slate-400">
+                                예상 월간 검색량: <span className="text-white font-bold ml-1">{item.searchVolume || "분석중"}</span>
+                              </div>
+                            </div>
+                            
+                            <div className="space-y-2">
+                              <div className="flex items-center gap-2 text-[10px] font-black text-amber-400 uppercase tracking-widest">
+                                <Tag className="w-3 h-3" />
+                                RELATED KEYWORDS
+                              </div>
+                              <div className="flex flex-wrap gap-1.5 focus-within:">
+                                {item.relatedKeywords?.map((rel, idx) => (
+                                  <span key={idx} className="px-2 py-1 rounded-lg bg-white/5 border border-white/5 text-[10px] text-slate-300">
+                                    #{rel}
+                                  </span>
+                                )) || <span className="text-[10px] text-slate-600">데이터 로딩중...</span>}
+                              </div>
+                            </div>
+                            
+                            <div className="pt-2 border-t border-white/5 text-[9px] text-slate-500 italic">
+                              * AI 기반 실시간 분석 데이터
+                            </div>
+                          </div>
+                          {/* Tooltip Arrow (Left side) */}
+                          <div className="w-3 h-3 bg-black/80 border-l border-t border-white/10 -rotate-45 absolute -left-1.5 top-1/2 -translate-y-1/2" />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
                   {item.rank <= 3 && (
                     <span className="px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-[10px] font-black text-amber-500 uppercase tracking-tighter">Hot</span>
                   )}
-
-                  {/* Hover Tooltip */}
-                  <AnimatePresence>
-                    {hoveredKeyword === item.rank && (
-                      <motion.div 
-                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        className="absolute bottom-full left-0 mb-4 w-72 z-50 pointer-events-none"
-                      >
-                        <div className="glass-morphism p-5 rounded-2xl border-white/10 shadow-2xl space-y-4">
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-2 text-[10px] font-black text-cyan-400 uppercase tracking-widest">
-                              <Activity className="w-3 h-3" />
-                              Estimated Market Data
-                            </div>
-                            <div className="text-sm text-slate-400">
-                              예상 월간 검색량: <span className="text-white font-bold ml-1">{item.searchVolume || "분석중"}</span>
-                            </div>
-                          </div>
-                          
-                          <div className="space-y-2">
-                            <div className="flex items-center gap-2 text-[10px] font-black text-amber-400 uppercase tracking-widest">
-                              <Tag className="w-3 h-3" />
-                              Related Keywords
-                            </div>
-                            <div className="flex flex-wrap gap-1.5">
-                              {item.relatedKeywords?.map((rel, idx) => (
-                                <span key={idx} className="px-2 py-1 rounded-lg bg-white/5 border border-white/5 text-[10px] text-slate-300">
-                                  #{rel}
-                                </span>
-                              )) || <span className="text-[10px] text-slate-600">연관데이터 없음</span>}
-                            </div>
-                          </div>
-                          
-                          <div className="pt-2 border-t border-white/5 text-[9px] text-slate-500 text-center italic">
-                            * AI 분석 기반 추정 데이터입니다.
-                          </div>
-                        </div>
-                        {/* Tooltip Arrow */}
-                        <div className="w-3 h-3 bg-[#0a0a0c] border-r border-b border-white/10 rotate-45 mx-4 -mt-1.5" />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
                 </div>
 
                 {/* Trend Info */}
