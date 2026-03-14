@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sparkles, BarChart3, Edit3, ChevronRight, Type } from "lucide-react";
+import { Sparkles, BarChart3, Edit3, ChevronRight, Type, TrendingUp } from "lucide-react";
 
 export default function Dashboard() {
   return (
@@ -37,6 +37,13 @@ export default function Dashboard() {
           title="글자수 체크"
           description="입력한 글의 글자수와 단어수를 실시간으로 확인하세요."
           stats="Real-time analysis"
+        />
+        <ToolCard 
+          href="/dashboard/trending-keywords"
+          icon={<TrendingUp className="w-8 h-8 text-amber-400" />}
+          title="트렌드 키워드"
+          description="오늘 가장 많이 검색된 인기 키워드 TOP 20을 확인하세요."
+          stats="Daily TOP 20"
         />
       </div>
     </div>

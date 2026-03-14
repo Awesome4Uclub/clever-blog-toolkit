@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { BarChart3, CheckCircle2, AlertCircle, Search, Wand2, RefreshCw, Check, X } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 
 interface Metric {
   name: string;
@@ -10,9 +11,17 @@ interface Metric {
 }
 
 export default function SEOAnalyzer() {
+  const searchParams = useSearchParams();
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [keyword, setKeyword] = useState("");
+
+  useEffect(() => {
+    const kw = searchParams.get("keyword");
+    if (kw) {
+      setKeyword(kw);
+    }
+  }, [searchParams]);
   const [score, setScore] = useState(0);
   const [metrics, setMetrics] = useState<Metric[]>([]);
   

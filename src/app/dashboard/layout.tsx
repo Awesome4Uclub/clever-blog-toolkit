@@ -14,7 +14,8 @@ import {
   Zap,
   Loader2,
   ChevronRight,
-  Type
+  Type,
+  TrendingUp
 } from "lucide-react";
 import Link from "next/link";
 
@@ -77,6 +78,7 @@ export default function DashboardLayout({
     { name: "블로그 SEO 분석기", href: "/dashboard/seo-analyzer", icon: <BarChart3 className="w-5 h-5" /> },
     { name: "Anti-AI Writer", href: "/dashboard/anti-ai", icon: <Edit3 className="w-5 h-5" /> },
     { name: "글자수 체크", href: "/dashboard/word-counter", icon: <Type className="w-5 h-5" /> },
+    { name: "트렌드 키워드", href: "/dashboard/trending-keywords", icon: <TrendingUp className="w-5 h-5" /> },
   ];
 
   return (
