@@ -36,11 +36,11 @@ export async function GET() {
       messages: [
         {
           role: "system",
-          content: `You are an SEO expert. From the given news headlines, extract the single most impactful 'keyword' (subject) for each. 
-          Additionally, for each keyword, provide an ESTIMATED monthly search volume (as a number or string like '50K+') and 3-5 highly relevant 'related keywords'.
-          IMPORTANT: All output including keywords and related keywords MUST be in Korean.
-          Return the result as a raw JSON object with this structure: { "data": [ { "keyword": "...", "volumeEstimate": "...", "related": ["...", "...", "..."] }, ... ] }.
-          No markdown formatting, just raw JSON.`
+          content: `You are a Korean SEO expert. From the given news headlines, extract the single most impactful 'keyword' (subject) for each. 
+          Additionally, for each keyword, provide an ESTIMATED monthly search volume and 3-5 highly relevant 'related keywords'.
+          CRITICAL: Every single word in the output, including 'keyword' and all 'related keywords', MUST be in Korean. 
+          Do not use English under any circumstances for the data fields.
+          Return the result as a raw JSON object: { "data": [ { "keyword": "한글키워드", "volumeEstimate": "50K+", "related": ["한글연관1", "한글연관2", "한글연관3"] }, ... ] }.`
         },
         {
           role: "user",
@@ -48,7 +48,7 @@ export async function GET() {
         }
       ],
       response_format: { type: "json_object" },
-      temperature: 0.3,
+      temperature: 0.1, // Lower temperature for more deterministic Korean output
     });
 
     const aiData = JSON.parse(aiResponse.choices[0].message.content || '{"data":[]}');
