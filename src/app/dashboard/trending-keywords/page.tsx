@@ -13,13 +13,16 @@ interface Keyword {
   strength: number; // 1-100 score
   searchVolume?: string;
   relatedKeywords?: string[];
+  reason?: string;
+  targetAudience?: string;
+  contentTip?: string;
 }
 
 export default function TrendingKeywords() {
   const [date, setDate] = useState("");
   const [keywords, setKeywords] = useState<Keyword[]>([]);
   const [loading, setLoading] = useState(true);
-  const [hoveredKeyword, setHoveredKeyword] = useState<number | null>(null);
+  const [selectedKeywordRank, setSelectedKeywordRank] = useState<number | null>(null);
   const [category, setCategory] = useState("all");
   const router = useRouter();
 
@@ -127,58 +130,125 @@ export default function TrendingKeywords() {
             {keywords.map((item) => (
               <div 
                 key={item.rank}
-                onMouseEnter={() => setHoveredKeyword(item.rank)}
-                onMouseLeave={() => setHoveredKeyword(null)}
-                className="glass p-4 md:p-6 md:px-8 border-white/5 hover:border-white/20 transition-all group relative overflow-visible flex flex-col md:grid md:grid-cols-12 md:items-center gap-4"
+                onClick={() => setSelectedKeywordRank(selectedKeywordRank === item.rank ? null : item.rank)}
+                className={`glass p-4 md:p-6 md:px-8 border-white/5 hover:border-white/20 transition-all group relative overflow-visible flex flex-col md:grid md:grid-cols-12 md:items-center gap-4 cursor-pointer ${
+                  selectedKeywordRank === item.rank ? "ring-2 ring-amber-500/50 border-amber-500/30 bg-white/5" : ""
+                }`}
               >
                 {/* Background Glow */}
                 <div className={`absolute -right-20 -top-20 w-40 h-40 blur-[80px] opacity-0 group-hover:opacity-20 transition-opacity bg-linear-to-br ${getRankColor(item.rank)}`} />
 
-                {/* Hover Tooltip - Positioned to the left to avoid covering Trend Detail */}
+                {/* Enriched Insight Card - Click to Open */}
                 <AnimatePresence>
-                  {hoveredKeyword === item.rank && (
+                  {selectedKeywordRank === item.rank && (
                     <motion.div 
-                      initial={{ opacity: 0, x: -20, scale: 0.95 }}
-                      animate={{ opacity: 1, x: 0, scale: 1 }}
-                      exit={{ opacity: 0, x: -20, scale: 0.95 }}
-                      className="absolute left-10 top-0 -translate-y-1/2 w-80 z-[100] pointer-events-none"
+                      initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95, y: -10 }}
+                      onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside
+                      className="absolute left-0 md:left-20 top-[110%] w-full md:w-[600px] z-[100] cursor-default"
                     >
-                      <div className="glass-morphism p-6 rounded-3xl border border-white/20 shadow-[0_30px_60px_rgba(0,0,0,0.6)] space-y-5 backdrop-blur-2xl bg-black/90">
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-2 text-[10px] font-black text-cyan-400 uppercase tracking-[0.2em]">
-                            <Activity className="w-3.5 h-3.5" />
-                            MARKET INSIGHT
-                          </div>
-                          <div className="flex items-baseline justify-between">
-                            <span className="text-xs text-slate-400">예상 월간 검색량</span>
-                            <span className="text-lg font-black text-white">{item.searchVolume || "분석중"}</span>
-                          </div>
-                        </div>
-                        
-                        <div className="space-y-3">
-                          <div className="flex items-center gap-2 text-[10px] font-black text-amber-400 uppercase tracking-[0.2em]">
-                            <Tag className="w-3.5 h-3.5" />
-                            RELATED KEYWORDS
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            {item.relatedKeywords?.map((rel, idx) => (
-                              <span key={idx} className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-[11px] font-medium text-slate-200 hover:text-white transition-colors">
-                                {rel}
-                              </span>
-                            )) || <span className="text-xs text-slate-600">데이터 로딩중...</span>}
-                          </div>
-                        </div>
-                        
-                        <div className="pt-4 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-500 italic">
-                            <span>* AI 기반 실시간 분석</span>
-                            <div className="flex gap-1">
-                              <div className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse" />
-                              <span className="text-emerald-500/80 not-italic font-bold">LIVE</span>
+                      <div className="glass-morphism p-8 rounded-[40px] border border-white/20 shadow-[0_40px_80px_rgba(0,0,0,0.8)] space-y-8 backdrop-blur-3xl bg-black/95">
+                        <div className="flex items-start justify-between">
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2 text-[10px] font-black text-amber-400 uppercase tracking-[0.2em]">
+                              <Activity className="w-3.5 h-3.5" />
+                              DEEP TREND INSIGHT
                             </div>
+                            <h2 className="text-3xl font-black text-white italic tracking-tighter">
+                              {item.rank.toString().padStart(2, '0')}. {item.keyword}
+                            </h2>
+                          </div>
+                          <button 
+                            onClick={() => setSelectedKeywordRank(null)}
+                            className="p-2 hover:bg-white/10 rounded-full transition-colors"
+                          >
+                            <RefreshCw className="w-5 h-5 text-slate-500 rotate-45 transform" />
+                          </button>
+                        </div>
+
+                        <div className="grid md:grid-cols-2 gap-8">
+                          <div className="space-y-6">
+                            {/* Target & Reason */}
+                            <div className="space-y-4">
+                              <div className="space-y-1.5">
+                                <span className="text-[10px] font-black text-slate-500 uppercase">Target Audience</span>
+                                <div className="p-3 bg-white/5 border border-white/10 rounded-2xl text-xs font-bold text-slate-200">
+                                  {item.targetAudience || "전 연령층"}
+                                </div>
+                              </div>
+                              <div className="space-y-1.5">
+                                <span className="text-[10px] font-black text-slate-500 uppercase">Trend Reason</span>
+                                <p className="text-xs leading-relaxed text-slate-400 font-medium">
+                                  {item.reason || "최근 소셜 미디어 및 뉴스에서 화제가 되고 있는 키워드입니다."}
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* Stats */}
+                            <div className="grid grid-cols-2 gap-3">
+                              <div className="p-4 bg-linear-to-br from-white/5 to-transparent border border-white/10 rounded-3xl">
+                                <span className="block text-[9px] font-black text-slate-500 uppercase mb-1">Search volume</span>
+                                <span className="text-sm font-black text-white">{item.searchVolume}</span>
+                              </div>
+                              <div className="p-4 bg-linear-to-br from-white/5 to-transparent border border-white/10 rounded-3xl">
+                                <span className="block text-[9px] font-black text-slate-500 uppercase mb-1">Intensity</span>
+                                <span className="text-sm font-black text-amber-400">{item.strength}%</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="space-y-6">
+                            {/* Related Keywords */}
+                            <div className="space-y-3">
+                              <span className="text-[10px] font-black text-slate-500 uppercase">Related Keywords</span>
+                              <div className="flex flex-wrap gap-2">
+                                {item.relatedKeywords?.map((rel, idx) => (
+                                  <span key={idx} className="px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-[10px] font-bold text-cyan-400">
+                                    {rel}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Content Tip */}
+                            <div className="p-5 bg-amber-500/5 border border-amber-500/20 rounded-3xl space-y-2">
+                              <div className="flex items-center gap-2 text-[10px] font-black text-amber-500">
+                                <Sparkles className="w-3.5 h-3.5" />
+                                WRITING TIP
+                              </div>
+                              <p className="text-[11px] leading-relaxed text-slate-300 font-bold">
+                                {item.contentTip || "키워드의 최신 소식과 함께 개인적인 의견을 덧붙여 보세요."}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="pt-6 border-t border-white/10 flex items-center justify-between">
+                          <span className="text-[10px] text-slate-600 italic">Analyzed by AI Trend Engine</span>
+                          <div className="flex gap-4">
+                            <a 
+                              href={`https://search.naver.com/search.naver?query=${encodeURIComponent(item.keyword)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[10px] font-black text-emerald-400 flex items-center gap-1.5 border-b border-emerald-400/30 pb-0.5 hover:border-emerald-400 transition-all"
+                            >
+                              네이버에서 조사하기
+                              <ArrowUpRight className="w-3 h-3" />
+                            </a>
+                            <button 
+                              onClick={() => handleUseKeyword(item.keyword)}
+                              className="text-[10px] font-black text-cyan-400 flex items-center gap-1.5 border-b border-cyan-400/30 pb-0.5 hover:border-cyan-400 transition-all"
+                            >
+                              바로 글쓰기 시작
+                              <ArrowUpRight className="w-3 h-3" />
+                            </button>
+                          </div>
                         </div>
                       </div>
-                      {/* Tooltip Arrow */}
-                      <div className="w-4 h-4 bg-black border-l border-t border-white/20 -rotate-45 absolute -left-2 top-1/2 -translate-y-1/2" />
+                      
+                      {/* Connector Line/Indicator */}
+                      <div className="absolute -top-4 left-10 md:left-20 w-px h-10 bg-linear-to-b from-amber-500/50 to-transparent" />
                     </motion.div>
                   )}
                 </AnimatePresence>

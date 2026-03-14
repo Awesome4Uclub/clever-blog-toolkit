@@ -76,12 +76,28 @@ export async function GET(request: Request) {
           - Limit: Return exactly 10 keywords.
           
           For each, provide:
-          1. Estimated monthly search volume (e.g., '15K+')
-          2. Trending Strength (a numerical score 1-100 representing current buzz/growth)
-          3. 3-5 relevant related keywords
+          1. volumeEstimate: Estimated monthly search volume (e.g., '15K+')
+          2. strength: Trending Strength (numerical score 1-100 representing current buzz/growth)
+          3. related: 3-5 relevant related keywords
+          4. reason: WHY this is trending (concise 1 sentence in Korean, e.g., '신제품 출시로 인한 관심 급증')
+          5. target: Main audience likely interested (concise, e.g., '2030 사회초년생', '주부 및 생활정보 알뜰족')
+          6. contentTip: Professional tip for blog writing (concise, e.g., '실사용 후기 위주로 정보를 제공하면 체류시간이 늘어납니다')
           
-          CRITICAL: Every word in the output (keywords, related) MUST be in Korean.
-          Return as JSON: { "data": [ { "keyword": "단어", "volumeEstimate": "15K+", "strength": 85, "related": ["연관어1", "연관어2", "연관어3"] }, ... ] }.`
+          CRITICAL: Every word in the output (keywords, related, reason, target, contentTip) MUST be in Korean.
+          Return as JSON: 
+          { 
+            "data": [ 
+              { 
+                "keyword": "단어", 
+                "volumeEstimate": "15K+", 
+                "strength": 85, 
+                "related": ["연관어1", "연관어2"],
+                "reason": "트렌드 발생 원인",
+                "target": "타겟 독자층",
+                "contentTip": "글쓰기 팁"
+              }, ... 
+            ] 
+          }.`
         },
         {
           role: "user",
@@ -95,16 +111,19 @@ export async function GET(request: Request) {
     const aiData = JSON.parse(aiResponse.choices[0].message.content || '{"data":[]}');
     const extractedItems = aiData.data || [];
 
-    // Return Top 10
+    // Return Top 10 with enriched metadata
     const trendingKeywords = extractedItems.slice(0, 10).map((item: any, index: number) => {
       return {
         rank: index + 1,
         keyword: item.keyword.trim(),
         target: "trends",
         change: Math.random() > 0.5 ? "up" : "stable",
-        strength: item.strength || 50, // Heat bar value (1-100)
+        strength: item.strength || 50,
         searchVolume: item.volumeEstimate || "N/A",
-        relatedKeywords: item.related || []
+        relatedKeywords: item.related || [],
+        reason: item.reason || "",
+        targetAudience: item.target || "",
+        contentTip: item.contentTip || ""
       };
     });
 
