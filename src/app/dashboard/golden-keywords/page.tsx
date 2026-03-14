@@ -26,6 +26,7 @@ export default function GoldenKeywords() {
   const [loadingMonthly, setLoadingMonthly] = useState(true);
   const [loadingGolden, setLoadingGolden] = useState(false);
   const [currentDate, setCurrentDate] = useState("");
+  const [currentMonth, setCurrentMonth] = useState("");
   const router = useRouter();
 
   const fetchMonthly = async () => {
@@ -57,6 +58,7 @@ export default function GoldenKeywords() {
   };
 
   useEffect(() => {
+    setCurrentMonth(`${new Date().getMonth() + 1}`);
     fetchMonthly();
   }, []);
 
@@ -93,7 +95,7 @@ export default function GoldenKeywords() {
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-black text-white flex items-center gap-2">
             <Star className="w-5 h-5 text-amber-400" />
-            {new Date().getMonth() + 1}월 인기 급상승 테마
+            {currentMonth || "--"}월 인기 급상승 테마
           </h2>
           <button 
             onClick={fetchMonthly}

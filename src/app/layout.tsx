@@ -19,8 +19,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko">
-      <body className={`${outfit.variable} antialiased`}>
+    <html suppressHydrationWarning lang="ko">
+      <body suppressHydrationWarning className={`${outfit.variable} antialiased`}>
         {children}
       </body>
     </html>

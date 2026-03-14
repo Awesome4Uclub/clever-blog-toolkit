@@ -166,7 +166,7 @@ function StatCard({ label, value, unit, icon, highlight }: { label: string, valu
       </div>
       <div className="flex items-baseline gap-1">
         <span className={`text-2xl font-black ${highlight ? "text-white" : "text-slate-600"}`}>
-          {value.toLocaleString()}
+          {new Intl.NumberFormat("en-US").format(value)}
         </span>
         <span className="text-xs font-bold text-slate-500">{unit}</span>
       </div>
