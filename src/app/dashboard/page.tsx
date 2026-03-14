@@ -13,7 +13,7 @@ export default function Dashboard() {
         <ToolCard 
           href="/dashboard/trending-keywords"
           icon={<TrendingUp className="w-8 h-8 text-amber-400" />}
-          title="트렌드 키워드"
+          title="영악한 트렌드 키워드"
           description="오늘 가장 많이 검색된 인기 키워드 10을 확인하세요."
           stats="Daily TOP 10"
         />

@@ -75,7 +75,7 @@ export default function DashboardLayout({
 
   const navItems = [
     { name: "대시보드", href: "/dashboard", icon: <LayoutDashboard className="w-5 h-5" /> },
-    { name: "트렌드 키워드", href: "/dashboard/trending-keywords", icon: <TrendingUp className="w-5 h-5" /> },
+    { name: "영악한 트렌드 키워드", href: "/dashboard/trending-keywords", icon: <TrendingUp className="w-5 h-5" /> },
     { name: "영악한 키워드 발굴기", href: "/dashboard/golden-keywords", icon: <Crown className="w-5 h-5 text-amber-500" /> },
     { name: "영악한 제목 생성기", href: "/dashboard/title-generator", icon: <Sparkles className="w-5 h-5" /> },
     { name: "영악한 블로그 분석기", href: "/dashboard/seo-analyzer", icon: <BarChart3 className="w-5 h-5" /> },
