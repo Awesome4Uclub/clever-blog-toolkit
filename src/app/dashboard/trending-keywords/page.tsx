@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { TrendingUp, ArrowUpRight, ArrowDownRight, Minus, Search, Calendar, RefreshCw, BarChart3, Sparkles } from "lucide-react";
+import { TrendingUp, ArrowUpRight, ArrowDownRight, Minus, Search, Calendar, RefreshCw, BarChart3, Sparkles, Activity, Tag, HelpCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface Keyword {
   rank: number;
@@ -10,12 +11,15 @@ interface Keyword {
   target: string;
   change: "up" | "down" | "stable";
   volume: "High" | "Medium" | "Low";
+  searchVolume?: string;
+  relatedKeywords?: string[];
 }
 
 export default function TrendingKeywords() {
   const [date, setDate] = useState("");
   const [keywords, setKeywords] = useState<Keyword[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hoveredKeyword, setHoveredKeyword] = useState<number | null>(null);
   const router = useRouter();
 
   const fetchTrendingKeywords = async () => {
@@ -79,8 +83,8 @@ export default function TrendingKeywords() {
         <div className="grid grid-cols-1 gap-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="hidden md:grid grid-cols-12 gap-4 px-8 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">
             <div className="col-span-1">Rank</div>
-            <div className="col-span-5">Keyword</div>
-            <div className="col-span-2 text-center">Trend</div>
+            <div className="col-span-4">Keyword</div>
+            <div className="col-span-3 text-center">Trend Detail</div>
             <div className="col-span-2 text-center">Volume</div>
             <div className="col-span-2 text-right">Action</div>
           </div>
@@ -89,7 +93,9 @@ export default function TrendingKeywords() {
             {keywords.map((item) => (
               <div 
                 key={item.rank}
-                className="glass p-4 md:p-6 md:px-8 border-white/5 hover:border-white/20 transition-all group relative overflow-hidden flex flex-col md:grid md:grid-cols-12 md:items-center gap-4"
+                onMouseEnter={() => setHoveredKeyword(item.rank)}
+                onMouseLeave={() => setHoveredKeyword(null)}
+                className="glass p-4 md:p-6 md:px-8 border-white/5 hover:border-white/20 transition-all group relative overflow-visible flex flex-col md:grid md:grid-cols-12 md:items-center gap-4"
               >
                 {/* Background Glow */}
                 <div className={`absolute -right-20 -top-20 w-40 h-40 blur-[80px] opacity-0 group-hover:opacity-20 transition-opacity bg-linear-to-br ${getRankColor(item.rank)}`} />
@@ -106,18 +112,67 @@ export default function TrendingKeywords() {
                 </div>
 
                 {/* Keyword (Desktop) */}
-                <div className="hidden md:col-span-5 md:flex items-center gap-3">
-                  <span className="text-lg font-bold text-slate-200 group-hover:text-white transition-colors">{item.keyword}</span>
+                <div className="hidden md:col-span-4 md:flex items-center gap-3 relative">
+                  <span className="text-lg font-bold text-slate-200 group-hover:text-white transition-colors cursor-help flex items-center gap-2">
+                    {item.keyword}
+                    <HelpCircle className="w-3.5 h-3.5 text-slate-600 group-hover:text-amber-500 transition-colors" />
+                  </span>
                   {item.rank <= 3 && (
                     <span className="px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-[10px] font-black text-amber-500 uppercase tracking-tighter">Hot</span>
                   )}
+
+                  {/* Hover Tooltip */}
+                  <AnimatePresence>
+                    {hoveredKeyword === item.rank && (
+                      <motion.div 
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                        className="absolute bottom-full left-0 mb-4 w-72 z-50 pointer-events-none"
+                      >
+                        <div className="glass-morphism p-5 rounded-2xl border-white/10 shadow-2xl space-y-4">
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2 text-[10px] font-black text-cyan-400 uppercase tracking-widest">
+                              <Activity className="w-3 h-3" />
+                              Estimated Market Data
+                            </div>
+                            <div className="text-sm text-slate-400">
+                              예상 월간 검색량: <span className="text-white font-bold ml-1">{item.searchVolume || "분석중"}</span>
+                            </div>
+                          </div>
+                          
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2 text-[10px] font-black text-amber-400 uppercase tracking-widest">
+                              <Tag className="w-3 h-3" />
+                              Related Keywords
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {item.relatedKeywords?.map((rel, idx) => (
+                                <span key={idx} className="px-2 py-1 rounded-lg bg-white/5 border border-white/5 text-[10px] text-slate-300">
+                                  #{rel}
+                                </span>
+                              )) || <span className="text-[10px] text-slate-600">연관데이터 없음</span>}
+                            </div>
+                          </div>
+                          
+                          <div className="pt-2 border-t border-white/5 text-[9px] text-slate-500 text-center italic">
+                            * AI 분석 기반 추정 데이터입니다.
+                          </div>
+                        </div>
+                        {/* Tooltip Arrow */}
+                        <div className="w-3 h-3 bg-[#0a0a0c] border-r border-b border-white/10 rotate-45 mx-4 -mt-1.5" />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 {/* Trend Info */}
-                <div className="col-span-2 flex justify-center items-center">
+                <div className="col-span-3 flex justify-center items-center">
                    <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/5">
                       <TrendIcon change={item.change} />
                       <span className="text-xs font-bold text-slate-400 capitalize">{item.change}</span>
+                      <div className="w-px h-3 bg-white/10 mx-1" />
+                      <span className="text-[10px] font-medium text-slate-500">{item.searchVolume} hits</span>
                    </div>
                 </div>
 
