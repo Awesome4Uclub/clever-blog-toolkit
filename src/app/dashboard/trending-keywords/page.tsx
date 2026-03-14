@@ -20,12 +20,13 @@ export default function TrendingKeywords() {
   const [keywords, setKeywords] = useState<Keyword[]>([]);
   const [loading, setLoading] = useState(true);
   const [hoveredKeyword, setHoveredKeyword] = useState<number | null>(null);
+  const [source, setSource] = useState<"naver" | "google">("naver");
   const router = useRouter();
 
-  const fetchTrendingKeywords = async () => {
+  const fetchTrendingKeywords = async (targetSource: "naver" | "google" = source) => {
     setLoading(true);
     try {
-      const response = await fetch("/api/trending-keywords");
+      const response = await fetch(`/api/trending-keywords?source=${targetSource}`);
       const data = await response.json();
       setKeywords(data.keywords);
       setDate(data.date);
@@ -37,8 +38,14 @@ export default function TrendingKeywords() {
   };
 
   useEffect(() => {
-    fetchTrendingKeywords();
+    fetchTrendingKeywords("naver"); // Default to naver on mount
   }, []);
+
+  const handleSourceChange = (newSource: "naver" | "google") => {
+    if (newSource === source) return;
+    setSource(newSource);
+    fetchTrendingKeywords(newSource);
+  };
 
   const handleUseKeyword = (keyword: string) => {
     // Redirect to SEO Analyzer with the keyword pre-filled
@@ -57,13 +64,37 @@ export default function TrendingKeywords() {
           <p className="text-slate-400 mt-2">오늘 가장 뜨거운 이슈와 키워드를 실시간으로 확인하세요.</p>
         </div>
         
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
+          {/* Source Switcher */}
+          <div className="flex p-1 bg-white/5 border border-white/10 rounded-xl overflow-hidden">
+            <button 
+              onClick={() => handleSourceChange("naver")}
+              className={`px-4 py-2 text-xs font-bold transition-all rounded-lg ${
+                source === "naver" 
+                ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" 
+                : "text-slate-500 hover:text-slate-300"
+              }`}
+            >
+              Naver
+            </button>
+            <button 
+              onClick={() => handleSourceChange("google")}
+              className={`px-4 py-2 text-xs font-bold transition-all rounded-lg ${
+                source === "google" 
+                ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/20" 
+                : "text-slate-500 hover:text-slate-300"
+              }`}
+            >
+              Google
+            </button>
+          </div>
+
           <div className="glass px-4 py-2 rounded-xl flex items-center gap-2 border-white/5">
             <Calendar className="w-4 h-4 text-slate-500" />
             <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">{date || "Loading..."}</span>
           </div>
           <button 
-            onClick={fetchTrendingKeywords}
+            onClick={() => fetchTrendingKeywords()}
             disabled={loading}
             className="p-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors disabled:opacity-50"
           >

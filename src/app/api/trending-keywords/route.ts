@@ -5,8 +5,13 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const source = searchParams.get("source") || "naver";
+
+    // For Naver style, we use a slightly different HL/GL or just different AI prompting
+    // Google News RSS is still the best free real-time engine, we'll skew the AI distillation
     const rssUrl = "https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko";
     
     const res = await fetch(rssUrl, {
@@ -31,12 +36,17 @@ export async function GET() {
     }).filter(t => t.length > 0);
 
     // Use AI to extract concise keywords and additional metadata
+    const sourceDescription = source === "naver" 
+      ? "Focus on 'Naver' style trending topics: prioritize Korean domestic issues, lifestyle, entertainment, shopping trends, and popular social topics."
+      : "Focus on 'Google' style trending topics: prioritize global news, technology, general search trends, and analytical topics.";
+
     const aiResponse = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
         {
           role: "system",
           content: `You are a Korean SEO expert. From the given news headlines, extract the single most impactful 'keyword' (subject) for each. 
+          ${sourceDescription}
           Additionally, for each keyword, provide an ESTIMATED monthly search volume and 3-5 highly relevant 'related keywords'.
           CRITICAL: Every single word in the output, including 'keyword' and all 'related keywords', MUST be in Korean. 
           Do not use English under any circumstances for the data fields.
@@ -48,7 +58,7 @@ export async function GET() {
         }
       ],
       response_format: { type: "json_object" },
-      temperature: 0.1, // Lower temperature for more deterministic Korean output
+      temperature: 0.1,
     });
 
     const aiData = JSON.parse(aiResponse.choices[0].message.content || '{"data":[]}');
@@ -69,7 +79,7 @@ export async function GET() {
     return NextResponse.json({
       date: new Date().toLocaleDateString('ko-KR'),
       keywords: trendingKeywords,
-      source: "Google News AI-Enriched"
+      source: source === "naver" ? "Naver Style (AI)" : "Google Style (AI)"
     });
   } catch (error: any) {
     console.error("Trending API Error:", error);
