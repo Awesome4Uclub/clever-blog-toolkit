@@ -10,48 +10,37 @@ export default function AntiAIWriter() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const humanizeContent = () => {
+  const humanizeContent = async () => {
     if (!content) return;
     setLoading(true);
 
-    // AI 패턴 변환 규칙 시뮬레이션
-    setTimeout(() => {
-      let text = content;
-      
-      // 1. 형식적 표현 변환
-      text = text.replace(/Firstly,/gi, "우선,")
-                 .replace(/Secondly,/gi, "또 하나 중요한 점은")
-                 .replace(/In conclusion,/gi, "마지막으로")
-                 .replace(/Moreover,/gi, "그리고")
-                 .replace(/Consequently,/gi, "그래서");
-
-      // 2. 구어체 및 감정 표현 추가 (시뮬레이션)
-      const sentences = text.split('.');
-      const enhancedSentences = sentences.map(s => {
-        if (s.trim().length === 0) return "";
-        
-        // 랜덤하게 문장 끝에 추임새나 구어체 어미 추가 (한국어 기준)
-        const random = Math.random();
-        let processed = s.trim();
-        
-        if (random > 0.8) {
-          processed = processed.replace(/입니다$/, "인 것 같아요");
-        } else if (random > 0.6) {
-          processed = "사실, " + processed;
-        }
-        
-        return processed + ".";
+    try {
+      const response = await fetch("/api/humanize-text", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content }),
       });
 
-      setHumanized(enhancedSentences.join(" \n\n"));
+      const data = await response.json();
+      
+      if (data.humanized) {
+        setHumanized(data.humanized);
+      } else {
+        console.error("No humanized text returned:", data);
+        alert("변환에 실패했습니다. API 키 설정을 확인해 주세요.");
+      }
+    } catch (error) {
+      console.error("Error humanizing content:", error);
+      alert("서버 연결에 실패했습니다.");
+    } finally {
       setLoading(false);
-    }, 2000);
+    }
   };
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(humanized);
     setCopied(true);
-    setTimeout(() => setCopied(null), 2000);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (

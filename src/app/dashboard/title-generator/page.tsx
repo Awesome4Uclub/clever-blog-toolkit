@@ -17,24 +17,27 @@ export default function TitleGenerator() {
     if (!primaryKeyword) return;
     setLoading(true);
     
-    // In a real app, this would call a Supabase Edge Function
-    // For now, let's simulate the generation with logic
-    setTimeout(() => {
-      const patterns = [
-        `${primaryKeyword} 하는 방법 7가지 (2026 최신)`,
-        `${primaryKeyword} 완벽 가이드 : ${secondaryKeyword} 포함`,
-        `${primaryKeyword} TOP 10 : ${tone} 스타일의 실전 팁`,
-        `${primaryKeyword} 초보자 가이드 : ${secondaryKeyword} 시작하기`,
-        `${primaryKeyword}로 월 100만원 만드는 전략 (${secondaryKeyword})`,
-        `왜 ${primaryKeyword}가 중요한가? (${secondaryKeyword}의 비밀)`,
-        `${primaryKeyword} 실패 없는 5가지 단계`,
-        `${tone}하게 배우는 ${primaryKeyword} 입문서`,
-      ];
+    try {
+      const response = await fetch("/api/generate-titles", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ primaryKeyword, secondaryKeyword, count, tone }),
+      });
+
+      const data = await response.json();
       
-      const shuffled = patterns.sort(() => 0.5 - Math.random());
-      setResults(shuffled.slice(0, count));
+      if (data.titles) {
+        setResults(data.titles);
+      } else {
+        console.error("No titles returned:", data);
+        alert("제목을 생성하는 데 실패했습니다. API 키 설정을 확인해 주세요.");
+      }
+    } catch (error) {
+      console.error("Error generating titles:", error);
+      alert("서버 연결에 실패했습니다.");
+    } finally {
       setLoading(false);
-    }, 1500);
+    }
   };
 
   const copyToClipboard = (text: string, index: number) => {
