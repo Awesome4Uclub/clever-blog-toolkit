@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { BarChart3, CheckCircle2, AlertCircle, Search } from "lucide-react";
+import { BarChart3, CheckCircle2, AlertCircle, Search, Wand2, RefreshCw, Check, X } from "lucide-react";
 
 interface Metric {
   name: string;
@@ -15,6 +15,10 @@ export default function SEOAnalyzer() {
   const [keyword, setKeyword] = useState("");
   const [score, setScore] = useState(0);
   const [metrics, setMetrics] = useState<Metric[]>([]);
+  
+  // Optimization states
+  const [isOptimizing, setIsOptimizing] = useState(false);
+  const [optimizedData, setOptimizedData] = useState<{ title: string; content: string } | null>(null);
 
   useEffect(() => {
     analyzeSEO();
@@ -42,12 +46,13 @@ export default function SEOAnalyzer() {
     const contentLower = content.toLowerCase();
     const keywordLower = keyword.toLowerCase();
     const matches = contentLower.split(keywordLower).length - 1;
-    const density = content.length > 0 ? (matches / content.split(" ").length) * 100 : 0;
+    const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
+    const density = wordCount > 0 ? (matches / wordCount) * 100 : 0;
 
-    if (density >= 1 && density <= 3) {
+    if (density >= 1 && density <= 4) {
       newScore += 20;
       newMetrics.push({ name: "Keyword Density", status: "good", message: `Keyword density is perfect (${density.toFixed(1)}%).` });
-    } else if (density > 3) {
+    } else if (density > 4) {
       newScore += 10;
       newMetrics.push({ name: "Keyword Density", status: "warning", message: "Keyword stuffing detected. Use it more naturally." });
     } else {
@@ -55,22 +60,24 @@ export default function SEOAnalyzer() {
     }
 
     // Metric 3: Heading Structure
-    const h2Count = (content.match(/#{2}/g) || []).length;
-    if (h2Count >= 2) {
+    const h2Count = (content.match(/^##\s+.+$/gm) || []).length;
+    if (h2Count >= 3) {
       newScore += 20;
+      newMetrics.push({ name: "Heading Structure", status: "good", message: "Excellent use of H2 subheadings." });
+    } else if (h2Count >= 2) {
+      newScore += 15;
       newMetrics.push({ name: "Heading Structure", status: "good", message: "Good use of H2 subheadings." });
     } else {
-      newMetrics.push({ name: "Heading Structure", status: "warning", message: "Add at least 2 subheadings (H2) for better structure." });
+      newMetrics.push({ name: "Heading Structure", status: "warning", message: "Add at least 2-3 subheadings (##) for better structure." });
     }
 
     // Metric 4: Content Length
-    const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
-    if (wordCount >= 500) {
+    if (wordCount >= 600) {
       newScore += 20;
       newMetrics.push({ name: "Content Length", status: "good", message: `Great length (${wordCount} words).` });
-    } else if (wordCount >= 200) {
-      newScore += 10;
-      newMetrics.push({ name: "Content Length", status: "warning", message: "Content is a bit short. Aim for 500+ words." });
+    } else if (wordCount >= 300) {
+      newScore += 15;
+      newMetrics.push({ name: "Content Length", status: "warning", message: "Content is a bit short. Aim for 600+ words." });
     } else {
       newMetrics.push({ name: "Content Length", status: "error", message: "Content is too short for SEO." });
     }
@@ -88,15 +95,104 @@ export default function SEOAnalyzer() {
     setMetrics(newMetrics);
   };
 
+  const handleOptimize = async () => {
+    if (!keyword) {
+      alert("먼저 타겟 키워드를 입력해 주세요.");
+      return;
+    }
+    
+    setIsOptimizing(true);
+    try {
+      const response = await fetch("/api/optimize-seo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ keyword, title, content }),
+      });
+
+      const data = await response.json();
+      if (data.optimizedTitle && data.optimizedContent) {
+        setOptimizedData({
+          title: data.optimizedTitle,
+          content: data.optimizedContent
+        });
+      } else {
+        alert("최적화 결과를 가져오지 못했습니다.");
+      }
+    } catch (error) {
+      console.error("Optimization failed:", error);
+      alert("최적화 중 오류가 발생했습니다.");
+    } finally {
+      setIsOptimizing(false);
+    }
+  };
+
+  const applyOptimization = () => {
+    if (optimizedData) {
+      setTitle(optimizedData.title);
+      setContent(optimizedData.content);
+      setOptimizedData(null);
+    }
+  };
+
   return (
     <div className="p-8 max-w-7xl mx-auto">
-      <header className="mb-10">
-        <h1 className="text-3xl font-bold flex items-center gap-3">
-          <BarChart3 className="w-8 h-8 text-indigo-400" />
-          블로그 SEO 분석기
-        </h1>
-        <p className="text-slate-400 mt-2">작성 중인 글의 SEO 상태를 실시간으로 분석하여 고득점을 노려보세요.</p>
+      <header className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <h1 className="text-3xl font-bold flex items-center gap-3">
+            <BarChart3 className="w-8 h-8 text-indigo-400" />
+            블로그 SEO 분석기
+          </h1>
+          <p className="text-slate-400 mt-2">작성 중인 글의 SEO 상태를 실시간으로 분석하여 고득점을 노려보세요.</p>
+        </div>
+        
+        {score > 0 && score <= 50 && !optimizedData && (
+          <button 
+            onClick={handleOptimize}
+            disabled={isOptimizing}
+            className="btn-primary flex items-center gap-2 py-3 px-6 shadow-cyan-500/10 animate-in zoom-in-95"
+          >
+            {isOptimizing ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Wand2 className="w-5 h-5" />}
+            {isOptimizing ? "최적화 중..." : "AI로 SEO 최적화하기 (85점+)"}
+          </button>
+        )}
       </header>
+
+      {optimizedData && (
+        <div className="mb-8 glass border-cyan-500/30 p-6 rounded-2xl animate-in fade-in slide-in-from-top-4">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2 text-cyan-400">
+              <Wand2 className="w-5 h-5" />
+              <h2 className="font-bold">AI 최적화 제안</h2>
+            </div>
+            <div className="flex gap-2">
+              <button 
+                onClick={() => setOptimizedData(null)}
+                className="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-sm font-semibold transition-colors flex items-center gap-2"
+              >
+                <X className="w-4 h-4" /> 취소
+              </button>
+              <button 
+                onClick={applyOptimization}
+                className="btn-primary px-4 py-2 text-sm flex items-center gap-2"
+              >
+                <Check className="w-4 h-4" /> 적용하기
+              </button>
+            </div>
+          </div>
+          <div className="space-y-4">
+            <div>
+              <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Proposed Title</p>
+              <p className="text-lg font-bold text-white leading-tight">{optimizedData.title}</p>
+            </div>
+            <div>
+              <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Optimized Content Preview</p>
+              <div className="max-h-[200px] overflow-y-auto text-sm text-slate-400 bg-black/20 p-4 rounded-xl border border-white/5 italic">
+                {optimizedData.content}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="grid lg:grid-cols-[1.5fr_1fr] gap-10">
         {/* Editor */}
@@ -173,7 +269,7 @@ export default function SEOAnalyzer() {
               <div className="absolute text-5xl font-black">{score}</div>
             </div>
             <p className="mt-6 text-slate-400 text-sm">
-              {score === 100 ? "완벽한 SEO 최적화입니다!" : "아직 개선의 여지가 있습니다."}
+              {score === 100 ? "완벽한 SEO 최적화입니다!" : score > 80 ? "매우 훌륭한 SEO 점수입니다." : "개선이 필요해 보입니다."}
             </p>
           </div>
 
