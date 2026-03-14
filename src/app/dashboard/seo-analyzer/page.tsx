@@ -144,7 +144,7 @@ export default function SEOAnalyzer() {
   };
 
   return (
-    <div className="p-8 max-w-7xl mx-auto">
+    <div className="p-8 max-w-screen-2xl mx-auto">
       <header className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
           <h1 className="text-3xl font-bold flex items-center gap-3">

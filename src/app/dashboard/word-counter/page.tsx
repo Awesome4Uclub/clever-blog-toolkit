@@ -49,7 +49,7 @@ export default function WordCounter() {
   };
 
   return (
-    <div className="p-8 max-w-7xl mx-auto">
+    <div className="p-8 max-w-screen-2xl mx-auto">
       <header className="mb-10">
         <h1 className="text-3xl font-bold flex items-center gap-3">
           <Type className="w-8 h-8 text-emerald-400" />

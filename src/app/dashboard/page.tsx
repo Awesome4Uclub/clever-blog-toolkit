@@ -3,7 +3,7 @@ import { Sparkles, BarChart3, Edit3, ChevronRight, Type, TrendingUp, Crown } fro
 
 export default function Dashboard() {
   return (
-    <div className="p-8 max-w-7xl mx-auto">
+    <div className="p-8 max-w-screen-2xl mx-auto">
       <header className="mb-10">
         <h1 className="text-3xl font-bold mb-2">Welcome Back</h1>
         <p className="text-slate-400">어떤 도구를 사용하여 글쓰기를 시작해볼까요?</p>
