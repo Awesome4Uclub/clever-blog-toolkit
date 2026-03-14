@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sparkles, BarChart3, Edit3, ChevronRight } from "lucide-react";
+import { Sparkles, BarChart3, Edit3, ChevronRight, Type } from "lucide-react";
 
 export default function Dashboard() {
   return (
@@ -30,6 +30,13 @@ export default function Dashboard() {
           title="Anti-AI Writer"
           description="AI 도구의 흔적을 지우고 더 인간적인 문체로 다듬어줍니다."
           stats="Natural humanization"
+        />
+        <ToolCard 
+          href="/dashboard/word-counter"
+          icon={<Type className="w-8 h-8 text-emerald-400" />}
+          title="글자수 체크"
+          description="입력한 글의 글자수와 단어수를 실시간으로 확인하세요."
+          stats="Real-time analysis"
         />
       </div>
     </div>

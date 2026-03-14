@@ -13,7 +13,8 @@ import {
   X, 
   Zap,
   Loader2,
-  ChevronRight
+  ChevronRight,
+  Type
 } from "lucide-react";
 import Link from "next/link";
 
@@ -75,6 +76,7 @@ export default function DashboardLayout({
     { name: "SEO 제목 생성기", href: "/dashboard/title-generator", icon: <Sparkles className="w-5 h-5" /> },
     { name: "블로그 SEO 분석기", href: "/dashboard/seo-analyzer", icon: <BarChart3 className="w-5 h-5" /> },
     { name: "Anti-AI Writer", href: "/dashboard/anti-ai", icon: <Edit3 className="w-5 h-5" /> },
+    { name: "글자수 체크", href: "/dashboard/word-counter", icon: <Type className="w-5 h-5" /> },
   ];
 
   return (
