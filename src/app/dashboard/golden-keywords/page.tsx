@@ -74,7 +74,7 @@ export default function GoldenKeywords() {
             Premium Discovery
           </div>
           <h1 className="text-4xl font-black text-white italic tracking-tighter flex items-center gap-3">
-            황금키워드 발굴기
+            영악한 키워드 발굴기
           </h1>
           <p className="text-slate-400 font-medium">문서량은 적고 검색량은 많은 '돈 되는' 틈새 키워드를 발굴하세요.</p>
         </div>

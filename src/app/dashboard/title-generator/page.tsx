@@ -50,7 +50,7 @@ export default function TitleGenerator() {
       <header className="mb-10">
         <h1 className="text-3xl font-bold flex items-center gap-3">
           <Sparkles className="w-8 h-8 text-cyan-400" />
-          SEO 제목 생성기
+          영악한 제목 생성기
         </h1>
         <p className="text-slate-400 mt-2">키워드만 입력하면 인공지능이 클릭률 높은 제목을 추천해 드립니다.</p>
       </header>

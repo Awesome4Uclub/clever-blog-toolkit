@@ -53,7 +53,7 @@ export default function WordCounter() {
       <header className="mb-10">
         <h1 className="text-3xl font-bold flex items-center gap-3">
           <Type className="w-8 h-8 text-emerald-400" />
-          글자수 체크
+          영악한 글자수 체크기
         </h1>
         <p className="text-slate-400 mt-2">입력한 텍스트의 글자수와 다양한 통계를 실시간으로 확인하세요.</p>
       </header>

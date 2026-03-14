@@ -149,7 +149,7 @@ export default function SEOAnalyzer() {
         <div>
           <h1 className="text-3xl font-bold flex items-center gap-3">
             <BarChart3 className="w-8 h-8 text-indigo-400" />
-            블로그 SEO 분석기
+            영악한 블로그 분석기
           </h1>
           <p className="text-slate-400 mt-2">작성 중인 글의 SEO 상태를 실시간으로 분석하여 고득점을 노려보세요.</p>
         </div>

@@ -50,7 +50,7 @@ export default function AntiAIWriter() {
       <header className="mb-10">
         <h1 className="text-3xl font-bold flex items-center gap-3">
           <Edit3 className="w-8 h-8 text-rose-400" />
-          Anti-AI Writer
+          영악한 AI 글쓰기
         </h1>
         <p className="text-slate-400 mt-2">AI가 작성한 글을 분석하여 기계적인 패턴을 제거하고 더 자연스러운 문체로 변환합니다.</p>
       </header>

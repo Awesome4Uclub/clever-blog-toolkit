@@ -72,7 +72,7 @@ export default function TrendingKeywords() {
         <div>
           <h1 className="text-3xl font-bold flex items-center gap-3">
             <TrendingUp className="w-8 h-8 text-amber-500" />
-            트렌드 키워드 10
+            영악한 트렌드 키워드
           </h1>
           <p className="text-slate-400 mt-2">오늘 가장 뜨거운 이슈와 키워드를 실시간으로 확인하세요.</p>
         </div>
