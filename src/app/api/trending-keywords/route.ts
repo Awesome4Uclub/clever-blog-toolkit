@@ -37,8 +37,8 @@ export async function GET(request: Request) {
 
     // Use AI to extract concise keywords and additional metadata
     const sourceDescription = source === "naver" 
-      ? "Focus on 'Naver' style trending topics: prioritize Korean domestic issues, lifestyle, entertainment, shopping trends, and popular social topics."
-      : "Focus on 'Google' style trending topics: prioritize global news, technology, general search trends, and analytical topics.";
+      ? "persona: Naver Trend Expert. Focus on domestic Korean interest: entertainment, lifestyle, small business, shopping trends, and local social issues. Keywords should feel like 'Naver Real-time Search Terms' (Domestic/Daily/Soft)."
+      : "persona: Google SEO Expert. Focus on global/tech/economy news, international incidents, and analytical search trends. Keywords should feel like 'Google Trends' (Analytical/Global/Informative).";
 
     const aiResponse = await openai.chat.completions.create({
       model: "gpt-4o",
@@ -46,11 +46,15 @@ export async function GET(request: Request) {
         {
           role: "system",
           content: `You are a Korean SEO expert. From the given news headlines, extract the single most impactful 'keyword' (subject) for each. 
-          ${sourceDescription}
+
+          - CRITICAL: Each keyword MUST be extremely concise (1-2 words maximum). 
+          - NEVER use sentences or long phrases. (e.g., use '호르무즈 해협' instead of '호르무즈 해협 긴장 고조')
+          - ${sourceDescription}
+          
           Additionally, for each keyword, provide an ESTIMATED monthly search volume and 3-5 highly relevant 'related keywords'.
           CRITICAL: Every single word in the output, including 'keyword' and all 'related keywords', MUST be in Korean. 
           Do not use English under any circumstances for the data fields.
-          Return the result as a raw JSON object: { "data": [ { "keyword": "한글키워드", "volumeEstimate": "50K+", "related": ["한글연관1", "한글연관2", "한글연관3"] }, ... ] }.`
+          Return the result as a raw JSON object: { "data": [ { "keyword": "단어", "volumeEstimate": "50K+", "related": ["연관어1", "연관어2", "연관어3"] }, ... ] }.`
         },
         {
           role: "user",
@@ -58,7 +62,7 @@ export async function GET(request: Request) {
         }
       ],
       response_format: { type: "json_object" },
-      temperature: 0.1,
+      temperature: 0, // Top-tier determinism for short keywords
     });
 
     const aiData = JSON.parse(aiResponse.choices[0].message.content || '{"data":[]}');
