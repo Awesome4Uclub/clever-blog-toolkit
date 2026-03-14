@@ -10,7 +10,7 @@ interface Keyword {
   keyword: string;
   target: string;
   change: "up" | "down" | "stable";
-  volume: "High" | "Medium" | "Low";
+  strength: number; // 1-100 score
   searchVolume?: string;
   relatedKeywords?: string[];
 }
@@ -21,7 +21,6 @@ export default function TrendingKeywords() {
   const [loading, setLoading] = useState(true);
   const [hoveredKeyword, setHoveredKeyword] = useState<number | null>(null);
   const [category, setCategory] = useState("all");
-  const [source, setSource] = useState<"naver" | "google">("naver");
   const router = useRouter();
 
   const categories = [
@@ -34,10 +33,10 @@ export default function TrendingKeywords() {
     { id: "health", label: "건강" },
   ];
 
-  const fetchTrendingKeywords = async (targetCategory: string = category, targetSource: "naver" | "google" = source) => {
+  const fetchTrendingKeywords = async (targetCategory: string = category) => {
     setLoading(true);
     try {
-      const response = await fetch(`/api/trending-keywords?category=${targetCategory}&source=${targetSource}`);
+      const response = await fetch(`/api/trending-keywords?category=${targetCategory}`);
       const data = await response.json();
       setKeywords(data.keywords);
       setDate(data.date);
@@ -49,19 +48,13 @@ export default function TrendingKeywords() {
   };
 
   useEffect(() => {
-    fetchTrendingKeywords("all", "naver");
+    fetchTrendingKeywords("all");
   }, []);
 
   const handleCategoryChange = (newCategory: string) => {
     if (newCategory === category) return;
     setCategory(newCategory);
-    fetchTrendingKeywords(newCategory, source);
-  };
-
-  const handleSourceChange = (newSource: "naver" | "google") => {
-    if (newSource === source) return;
-    setSource(newSource);
-    fetchTrendingKeywords(category, newSource);
+    fetchTrendingKeywords(newCategory);
   };
 
   const handleUseKeyword = (keyword: string) => {
@@ -75,39 +68,15 @@ export default function TrendingKeywords() {
       <header className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
           <h1 className="text-3xl font-bold flex items-center gap-3">
-            <TrendingUp className="w-8 h-8 text-amber-400" />
-            트렌드 키워드
+            <TrendingUp className="w-8 h-8 text-amber-500" />
+            트렌드 키워드 10
           </h1>
           <p className="text-slate-400 mt-2">오늘 가장 뜨거운 이슈와 키워드를 실시간으로 확인하세요.</p>
         </div>
         
         <div className="flex flex-wrap items-center gap-4">
-          {/* Source Switcher */}
-          <div className="flex p-1 bg-white/5 border border-white/10 rounded-xl overflow-hidden">
-            <button 
-              onClick={() => handleSourceChange("naver")}
-              className={`px-4 py-2 text-xs font-bold transition-all rounded-lg ${
-                source === "naver" 
-                ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" 
-                : "text-slate-500 hover:text-slate-300"
-              }`}
-            >
-              Naver
-            </button>
-            <button 
-              onClick={() => handleSourceChange("google")}
-              className={`px-4 py-2 text-xs font-bold transition-all rounded-lg ${
-                source === "google" 
-                ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/20" 
-                : "text-slate-500 hover:text-slate-300"
-              }`}
-            >
-              Google
-            </button>
-          </div>
-
           {/* Category Tabs */}
-          <div className="flex p-1 bg-white/5 border border-white/10 rounded-xl overflow-x-auto max-w-[calc(100vw-500px)]">
+          <div className="flex p-1 bg-white/5 border border-white/10 rounded-xl overflow-x-auto max-w-[calc(100vw-300px)]">
             {categories.map((cat) => (
               <button 
                 key={cat.id}
@@ -150,7 +119,7 @@ export default function TrendingKeywords() {
             <div className="col-span-1">Rank</div>
             <div className="col-span-4">Keyword</div>
             <div className="col-span-3 text-center">Trend Detail</div>
-            <div className="col-span-2 text-center">Volume</div>
+            <div className="col-span-2 text-center">Trend Strength</div>
             <div className="col-span-2 text-right">Action</div>
           </div>
 
@@ -252,23 +221,26 @@ export default function TrendingKeywords() {
                    </div>
                 </div>
 
-                {/* Volume */}
-                <div className="col-span-2 flex justify-center items-center">
-                  <div className="flex items-center gap-2">
-                    <div className="flex gap-1">
-                      {[1, 2, 3].map((i) => (
+                {/* Strength Gauge Bar */}
+                <div className="col-span-2 flex flex-col items-center gap-1.5 justify-center">
+                  <div className="flex gap-1">
+                    {[1, 2, 3, 4, 5].map((i) => {
+                      const isActive = (item.strength || 0) >= i * 20;
+                      return (
                         <div 
                           key={i}
-                          className={`w-1.5 h-3 rounded-full transition-colors ${
-                            i <= (item.volume === "High" ? 3 : item.volume === "Medium" ? 2 : 1)
-                            ? i === 3 ? "bg-rose-500" : i === 2 ? "bg-amber-500" : "bg-emerald-500"
-                            : "bg-white/10"
+                          className={`w-3 h-1.5 rounded-full transition-all duration-500 ${
+                            isActive 
+                            ? (i <= 2 ? "bg-emerald-500" : i <= 4 ? "bg-amber-500" : "bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.4)]")
+                            : "bg-white/5"
                           }`}
                         />
-                      ))}
-                    </div>
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{item.volume}</span>
+                      );
+                    })}
                   </div>
+                  <span className="text-[10px] font-bold text-slate-500 tracking-tighter">
+                    {item.strength}% intensity
+                  </span>
                 </div>
 
                 {/* Actions */}

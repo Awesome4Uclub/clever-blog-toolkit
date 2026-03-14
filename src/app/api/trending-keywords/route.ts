@@ -8,10 +8,10 @@ const openai = new OpenAI({
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const source = searchParams.get("source") || "naver";
     const category = searchParams.get("category") || "all";
 
     // Map categories to Google News topic IDs
+    // We prioritize these topics to distill into a 'Naver-like' local trend experience
     const categoryFeeds: Record<string, string[]> = {
       all: ["https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko"],
       business: ["https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ko&gl=KR&ceid=KR:ko"],
@@ -63,26 +63,25 @@ export async function GET(request: Request) {
 
     const currentCategoryName = categoryNames[category] || categoryNames.all;
 
-    // Source-specific persona to skew the results
-    const sourceDescription = source === "naver" 
-      ? "persona: Naver Trend Expert. Focus on domestic Korean interest: entertainment, lifestyle, small business, and daily social issues. Keywords should feel like 'Naver Real-time Search Terms' (Domestic/Soft)."
-      : "persona: Google SEO Expert. Focus on tech, economy, international incidents, and analytical search trends. Keywords should feel like 'Google Trends' (Analytical/Global/Informative).";
-
     const aiResponse = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
         {
           role: "system",
-          content: `You are a Korean SEO expert. From the given news headlines for the category '${currentCategoryName}', extract the single most impactful 'keyword' (subject) for each. 
+          content: `You are a Naver Trend Expert. From the news headlines for '${currentCategoryName}', extract 10 high-impact keywords.
 
-          - CRITICAL: Each keyword MUST be extremely concise (1-2 words maximum). 
-          - NEVER use sentences or long phrases.
-          - Prioritize keywords that are SEO-friendly and useful for blog writing.
-          - ${sourceDescription}
+          - CRITICAL: Each keyword must be extremely concise (1-2 words).
+          - NEVER use sentences.
+          - Style: Focus on domestic interest, daily life, and informational value (Naver style).
+          - Limit: Return exactly 10 keywords.
           
-          Additionally, for each keyword, provide an ESTIMATED monthly search volume and 3-5 highly relevant 'related keywords'.
-          CRITICAL: Every single word in the output, including 'keyword' and all 'related keywords', MUST be in Korean. 
-          Return the result as a raw JSON object: { "data": [ { "keyword": "단어", "volumeEstimate": "50K+", "related": ["연관어1", "연관어2", "연관어3"] }, ... ] }.`
+          For each, provide:
+          1. Estimated monthly search volume (e.g., '15K+')
+          2. Trending Strength (a numerical score 1-100 representing current buzz/growth)
+          3. 3-5 relevant related keywords
+          
+          CRITICAL: Every word in the output (keywords, related) MUST be in Korean.
+          Return as JSON: { "data": [ { "keyword": "단어", "volumeEstimate": "15K+", "strength": 85, "related": ["연관어1", "연관어2", "연관어3"] }, ... ] }.`
         },
         {
           role: "user",
@@ -96,14 +95,14 @@ export async function GET(request: Request) {
     const aiData = JSON.parse(aiResponse.choices[0].message.content || '{"data":[]}');
     const extractedItems = aiData.data || [];
 
-    // Limit to Top 5 for better focus
-    const trendingKeywords = extractedItems.slice(0, 5).map((item: any, index: number) => {
+    // Return Top 10
+    const trendingKeywords = extractedItems.slice(0, 10).map((item: any, index: number) => {
       return {
         rank: index + 1,
         keyword: item.keyword.trim(),
         target: "trends",
         change: Math.random() > 0.5 ? "up" : "stable",
-        volume: index < 5 ? "High" : "Medium",
+        strength: item.strength || 50, // Heat bar value (1-100)
         searchVolume: item.volumeEstimate || "N/A",
         relatedKeywords: item.related || []
       };
@@ -113,7 +112,7 @@ export async function GET(request: Request) {
       date: new Date().toLocaleDateString('ko-KR'),
       keywords: trendingKeywords,
       category: currentCategoryName,
-      source: `Google News (${currentCategoryName}) AI-Enriched`
+      source: `Naver Style (${currentCategoryName}) AI-Analytic`
     });
   } catch (error: any) {
     console.error("Trending API Error:", error);
