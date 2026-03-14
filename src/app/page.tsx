@@ -31,32 +31,34 @@ export default function Home() {
           
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass border-white/10 text-xs font-semibold text-cyan-400 mb-6 animate-float">
             <Sparkles className="w-3 h-3" />
-            <span>AI-Powered Writing Assistant</span>
+            <span>1인 기업가를 위한 황금 블로그 무기고</span>
           </div>
           
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tight">
-            블로그 글을 더 많이, 더 잘, <br />
-            <span className="text-gradient">더 사람처럼.</span>
+          <h1 className="text-5xl md:text-7xl font-black mb-6 tracking-tight leading-[1.1]">
+            글 하나로
+            <br />
+            <span className="text-gradient">상위 노출 · 유입 · 수익</span>까지.
           </h1>
           
           <p className="text-lg md:text-xl text-slate-400 mb-10 max-w-2xl mx-auto leading-relaxed">
-            1인 기업가를 위한 최적의 SEO 라이팅 솔루션. <br className="hidden md:block" />
-            검색 상위 노출을 위한 제목 생성부터 AI 티 제거까지 한 번에 해결하세요.
+            트렌드 키워드 선점부터 황금 키워드 발굴, 제목 최적화,
+            AI 흔적 제거까지.<br className="hidden md:block" />
+            <strong className="text-white">영악한 6가지 도구</strong>가 당신의 블로그를 검색 1위로 끌어올립니다.
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/dashboard" className="btn-primary text-lg px-8 py-3 flex items-center justify-center gap-2">
               무료로 시작하기 <ArrowRight className="w-5 h-5" />
             </Link>
-            <button className="glass px-8 py-3 rounded-lg font-semibold hover:bg-white/5 transition-all">
+            <a href="#features" className="glass px-8 py-3 rounded-lg font-semibold hover:bg-white/5 transition-all text-center">
               기능 둘러보기
-            </button>
+            </a>
           </div>
         </div>
       </section>
 
       {/* Features Grid */}
-      <section className="py-20 px-6 bg-slate-950/50">
+      <section id="features" className="py-20 px-6 bg-slate-950/50">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-14">
             <h2 className="text-3xl md:text-4xl font-black text-white tracking-tight mb-3">
