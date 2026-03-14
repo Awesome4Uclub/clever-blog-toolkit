@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sparkles, BarChart3, Edit3, ArrowRight, Zap } from "lucide-react";
+import { Sparkles, BarChart3, Edit3, ArrowRight, Zap, TrendingUp, Crown, Type } from "lucide-react";
 
 export default function Home() {
   return (
@@ -58,24 +58,48 @@ export default function Home() {
       {/* Features Grid */}
       <section className="py-20 px-6 bg-slate-950/50">
         <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="text-center mb-14">
+            <h2 className="text-3xl md:text-4xl font-black text-white tracking-tight mb-3">
+              영악한 도구 6가지
+            </h2>
+            <p className="text-slate-400 font-medium">1인 기업가를 위한 완전한 블로그 SEO 솔루션</p>
+          </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <FeatureCard 
+              icon={<TrendingUp className="w-6 h-6 text-amber-400" />}
+              title="영악한 트렌드 키워드"
+              description="오늘 가장 많이 검색된 인기 키워드 TOP 10을 확인하고 콘텐츠 주제를 선점하세요."
+              color="amber"
+            />
+            <FeatureCard 
+              icon={<Crown className="w-6 h-6 text-amber-500" />}
+              title="영악한 키워드 발굴기"
+              description="1인기업·소상공인 분야 중 문서량은 적고 검색량은 많은 황금 키워드 3개를 발굴합니다."
+              color="amber"
+            />
             <FeatureCard 
               icon={<Sparkles className="w-6 h-6 text-cyan-400" />}
-              title="SEO 제목 생성기"
+              title="영악한 제목 생성기"
               description="키워드만 입력하면 클릭률(CTR)이 높은 최적의 블로그 제목을 즉시 생성합니다."
               color="cyan"
             />
             <FeatureCard 
               icon={<BarChart3 className="w-6 h-6 text-indigo-400" />}
-              title="블로그 SEO 분석기"
+              title="영악한 블로그 분석기"
               description="작성한 글의 키워드 밀도, 구조, 가독성을 분석하여 상위 노출 점수를 매겨줍니다."
               color="indigo"
             />
             <FeatureCard 
               icon={<Edit3 className="w-6 h-6 text-rose-400" />}
-              title="Anti-AI Writer"
+              title="영악한 AI 글쓰기"
               description="AI가 쓴 글의 패턴을 분석하여 자연스러운 휴먼 라이팅 스타일로 변환합니다."
               color="rose"
+            />
+            <FeatureCard 
+              icon={<Type className="w-6 h-6 text-emerald-400" />}
+              title="영악한 글자수 체크기"
+              description="입력한 글의 글자수와 단어수를 실시간으로 확인하여 최적의 분량을 유지하세요."
+              color="emerald"
             />
           </div>
         </div>
